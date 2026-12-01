@@ -163,10 +163,11 @@
   async function renderUsers() {
     const data = await api("/v1/admin/users?limit=50");
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>المستخدمون</h2><p>الحسابات المسجلة ورصيد كل حساب.</p></div><span class="count-chip">' + (data.items || []).length + ' نتيجة</span></div>' +
-      table(["المستخدم", "Telegram ID", "اسم المستخدم", "الحالة", "الرصيد", "تاريخ التسجيل"], (data.items || []).map(x => [
+      table(["المستخدم", "Telegram ID", "اسم المستخدم", "الحالة", "الرصيد", "تاريخ التسجيل", "إجراء"], (data.items || []).map(x => [
         '<strong>' + escapeHtml(x.display_name || "بدون اسم") + '</strong><small class="subline">' + escapeHtml(String(x.id).slice(0, 12)) + '</small>',
         escapeHtml(x.telegram_id || "—"), escapeHtml(x.telegram_username ? "@" + x.telegram_username : "—"),
-        status(x.account_status), Number(x.credit_balance || 0).toLocaleString("ar-EG"), date(x.created_at)
+        status(x.account_status), Number(x.credit_balance || 0).toLocaleString("ar-EG"), date(x.created_at),
+        state.features.credit_adjustments ? '<button class="credit-action" data-credit-user="' + escapeHtml(x.id) + '">تعديل الرصيد</button>' : '<span class="muted">—</span>'
       ])) + '</section>';
   }
   async function renderGenerations() {
@@ -270,6 +271,35 @@
     if (button) navigate(button.dataset.page);
   });
   $("content").addEventListener("click", async (event) => {
+    const creditButton = event.target.closest("[data-credit-user]");
+    if (creditButton) {
+      const amountText = window.prompt("أدخل مقدار الرصيد: رقم موجب للإضافة وسالب للخصم.");
+      if (amountText === null) return;
+      const amount = Number(amountText.trim());
+      if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 1000000) {
+        showToast("المبلغ لازم يكون رقمًا صحيحًا غير صفر وفي الحدود المسموحة.", true);
+        return;
+      }
+      const description = window.prompt("اكتب سبب تعديل الرصيد:");
+      if (description === null || !description.trim()) return;
+      creditButton.disabled = true;
+      try {
+        const result = await api("/v1/admin/users/" + encodeURIComponent(creditButton.dataset.creditUser) + "/credits", {
+          method: "POST",
+          body: JSON.stringify({
+            amount,
+            description: description.trim(),
+            idempotency_key: crypto.randomUUID()
+          })
+        });
+        showToast("تم تعديل الرصيد. الرصيد الجديد: " + Number(result.balance).toLocaleString("ar-EG"));
+        await navigate("users");
+      } catch (error) {
+        showToast(error.message, true);
+        creditButton.disabled = false;
+      }
+      return;
+    }
     const action = event.target.closest("[data-report-status]");
     if (action) {
       action.disabled = true;
