@@ -182,7 +182,7 @@
   async function renderReports() {
     const data = await api("/v1/admin/reports?status=open&limit=75");
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>بلاغات المجتمع</h2><p>البلاغات المفتوحة التي تنتظر مراجعة إدارية.</p></div></div>' +
-      table(["رقم البلاغ", "صاحب البلاغ", "الاستيكر", "السبب", "التفاصيل", "الحالة", "التاريخ"], (data.items || []).map(x => [
+      table(["رقم البلاغ", "صاحب البلاغ", "الاستيكر", "السبب", "التفاصيل", "الحالة", "التاريخ", "الإجراء"], (data.items || []).map(x => [
         '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
         '<code>' + escapeHtml(String(x.reporter_id).slice(0, 8)) + '</code>',
         '<code>' + escapeHtml(String(x.sticker_id).slice(0, 8)) + '</code>',
