@@ -208,11 +208,12 @@
   async function renderProviders() {
     const data = await api("/v1/admin/providers");
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>مزودو التوليد</h2><p>إعدادات التوجيه والحالة. أي مفاتيح حساسة تُحجب تلقائيًا.</p></div></div>' +
-      table(["المزود", "النوع", "القدرات", "الأولوية", "الحالة", "الإعدادات غير الحساسة"], (data.items || []).map(x => [
+      table(["المزود", "النوع", "القدرات", "الأولوية", "الحالة", "الإعدادات غير الحساسة", "إجراء"], (data.items || []).map(x => [
         '<strong>' + escapeHtml(x.display_name) + '</strong><small class="subline">' + escapeHtml(x.code) + '</small>',
         escapeHtml(x.provider_type), escapeHtml((x.capabilities || []).join("، ")),
         escapeHtml(x.priority), status(x.is_enabled ? "enabled" : "disabled"),
-        '<pre class="config-preview">' + escapeHtml(JSON.stringify(x.config || {}, null, 2)) + '</pre>'
+        '<pre class="config-preview">' + escapeHtml(JSON.stringify(x.config || {}, null, 2)) + '</pre>',
+        state.features.provider_management ? '<button data-provider-id="' + escapeHtml(x.id) + '" data-provider-enabled="' + String(!!x.is_enabled) + '" data-provider-priority="' + escapeHtml(x.priority) + '">' + (x.is_enabled ? "تعطيل" : "تفعيل") + '</button>' : '<span class="muted">إدارة المزود غير مفعلة</span>'
       ])) + '</section>';
   }
   async function renderAudit() {
@@ -275,6 +276,33 @@
     if (button) navigate(button.dataset.page);
   });
   $("content").addEventListener("click", async (event) => {
+    const providerButton = event.target.closest("[data-provider-id]");
+    if (providerButton) {
+      const providerId = providerButton.dataset.providerId;
+      const isEnabled = providerButton.dataset.providerEnabled !== "true";
+      const currentPriority = providerButton.dataset.providerPriority || "100";
+      const priorityText = window.prompt("أولوية المزود (الرقم الأقل له أولوية أعلى):", currentPriority);
+      if (priorityText === null) return;
+      const priority = Number(priorityText.trim());
+      if (!Number.isSafeInteger(priority) || priority < 1 || priority > 10000) {
+        showToast("الأولوية لازم تكون رقمًا صحيحًا من 1 إلى 10000.", true);
+        return;
+      }
+      if (!window.confirm(isEnabled ? "تأكيد تفعيل مزود التوليد؟" : "تأكيد تعطيل مزود التوليد؟")) return;
+      providerButton.disabled = true;
+      try {
+        await api("/v1/admin/providers/" + encodeURIComponent(providerId), {
+          method: "PATCH",
+          body: JSON.stringify({ is_enabled: isEnabled, priority })
+        });
+        showToast("تم تحديث حالة المزود وتسجيل الإجراء.");
+        await navigate("providers");
+      } catch (error) {
+        showToast(error.message, true);
+        providerButton.disabled = false;
+      }
+      return;
+    }
     const statusButton = event.target.closest("[data-user-status]");
     if (statusButton) {
       const userId = statusButton.dataset.userStatus;
