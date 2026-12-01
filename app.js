@@ -176,13 +176,23 @@
   }
   async function renderGenerations() {
     const data = await api("/v1/admin/generations?limit=75");
-    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>عمليات التوليد</h2><p>حالة المهام ومعلومات التنفيذ الأساسية.</p></div></div>' +
-      table(["المهمة", "المستخدم", "النوع", "الوصف", "الحالة", "التقدم", "الرصيد المستخدم", "التاريخ"], (data.items || []).map(x => [
-        '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
-        '<code>' + escapeHtml(String(x.user_id).slice(0, 8)) + '</code>',
-        escapeHtml(x.generation_type), escapeHtml(x.prompt), status(x.status),
-        escapeHtml(x.progress) + "%", Number(x.charged_credits || 0).toLocaleString("ar-EG"), date(x.created_at)
-      ])) + '</section>';
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>عمليات التوليد</h2><p>حالة المهام ومعلومات التنفيذ الأساسية. استعادة المهام متاحة للمالك أو المدير بعد نشر وفحص RPC قاعدة البيانات.</p></div></div>' +
+      table(["المهمة", "المستخدم", "النوع", "الوصف", "الحالة", "التقدم", "الرصيد المستخدم", "التاريخ", "استعادة المهمة"], (data.items || []).map(x => {
+        const recovery = state.features.generation_reconciliation && x.status === "processing"
+          ? '<div class="action-buttons">' +
+            '<button data-reconcile-job="' + escapeHtml(x.id) + '" data-reconcile-action="finalize_committed">اعتماد نتيجة محفوظة</button>' +
+            '<button data-reconcile-job="' + escapeHtml(x.id) + '" data-reconcile-action="refund_and_fail">استرداد وإغلاق</button>' +
+            '<button data-reconcile-job="' + escapeHtml(x.id) + '" data-reconcile-action="requeue">إعادة إدراج</button>' +
+            '</div>'
+          : (state.features.generation_reconciliation ? '<span class="muted">—</span>' : '<span class="muted">غير مفعلة حتى نشر RPC</span>');
+        return [
+          '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
+          '<code>' + escapeHtml(String(x.user_id).slice(0, 8)) + '</code>',
+          escapeHtml(x.generation_type), escapeHtml(x.prompt), status(x.status),
+          escapeHtml(x.progress) + "%", Number(x.charged_credits || 0).toLocaleString("ar-EG"), date(x.created_at),
+          recovery
+        ];
+      })) + '</section>';
   }
   async function renderPublications() {
     const data = await api("/v1/admin/publications?limit=75");
@@ -290,6 +300,60 @@
     if (button) navigate(button.dataset.page);
   });
   $("content").addEventListener("click", async (event) => {
+    const reconcileButton = event.target.closest("[data-reconcile-job]");
+    if (reconcileButton) {
+      const jobId = reconcileButton.dataset.reconcileJob;
+      const action = reconcileButton.dataset.reconcileAction;
+      if (!state.features.generation_reconciliation || !["finalize_committed", "refund_and_fail", "requeue"].includes(action)) {
+        showToast("استعادة المهام غير مفعلة لهذا الحساب.", true);
+        return;
+      }
+      const pendingKey = "sf_generation_reconcile_" + jobId;
+      let payload = null;
+      try { payload = JSON.parse(sessionStorage.getItem(pendingKey) || "null"); } catch (_) {}
+      if (payload) {
+        if (payload.action !== action) {
+          showToast("هناك عملية استعادة سابقة غير محسومة لهذه المهمة. أعد المحاولة بنفس الإجراء أولًا.", true);
+          return;
+        }
+        if (!window.confirm("هناك عملية استعادة سابقة لم نتحقق من نتيجتها. هل تريد إعادة إرسال نفس الطلب بنفس مفتاح التتبع؟")) return;
+      } else {
+        const reason = window.prompt("اكتب سبب استعادة المهمة (مطلوب):");
+        if (reason === null || !reason.trim()) return;
+        if (action === "refund_and_fail" &&
+            !window.confirm("تأكيد أن محاولة المزود توقفت تمامًا، ولا توجد نتيجة محفوظة أو تكلفة استخدام مسجلة، قبل رد الرصيد وإغلاق المهمة؟")) return;
+        if (action === "requeue" &&
+            !window.confirm("تأكيد أن محاولة المزود القديمة توقفت ولن تكمل لاحقًا، ولا توجد نتيجة أو تكلفة مسجلة، قبل إعادة المهمة للطابور؟")) return;
+        if (action === "finalize_committed" &&
+            !window.confirm("تأكيد إنهاء المهمة اعتمادًا على النتيجة المحفوظة بالفعل؟")) return;
+        payload = {
+          action,
+          reason: reason.trim(),
+          idempotency_key: crypto.randomUUID(),
+          confirmed_no_provider_work: action !== "finalize_committed"
+        };
+        sessionStorage.setItem(pendingKey, JSON.stringify(payload));
+      }
+      reconcileButton.disabled = true;
+      try {
+        const result = await api("/v1/admin/generations/" + encodeURIComponent(jobId) + "/reconcile", {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        sessionStorage.removeItem(pendingKey);
+        const labels = {
+          finalize_committed: "تم اعتماد النتيجة وتسوية الرصيد.",
+          refund_and_fail: "تم رد الرصيد وإغلاق المهمة.",
+          requeue: "تمت إعادة المهمة للطابور مع الاحتفاظ بالحجز."
+        };
+        showToast(labels[result.action] || "تمت معالجة المهمة وتسجيل الإجراء.");
+        await navigate("generations");
+      } catch (error) {
+        showToast(error.message + " — احتفظنا بنفس مفتاح العملية لإعادة المحاولة بأمان.", true);
+        reconcileButton.disabled = false;
+      }
+      return;
+    }
     const planButton = event.target.closest("[data-plan-id]");
     if (planButton) {
       const planId = planButton.dataset.planId;
