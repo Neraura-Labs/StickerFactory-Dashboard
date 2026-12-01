@@ -309,9 +309,31 @@
     redirectToLogin();
   }
 
+  function closeSidebar() {
+    $("dashboard").classList.remove("sidebar-open");
+    document.body.classList.remove("sidebar-drawer-open");
+    $("sidebar-toggle").setAttribute("aria-expanded", "false");
+    $("sidebar-toggle").setAttribute("aria-label", "فتح القائمة الجانبية");
+    $("admin-sidebar").setAttribute("aria-hidden", "true");
+  }
+  function toggleSidebar() {
+    const isOpen = $("dashboard").classList.toggle("sidebar-open");
+    document.body.classList.toggle("sidebar-drawer-open", isOpen);
+    $("sidebar-toggle").setAttribute("aria-expanded", String(isOpen));
+    $("sidebar-toggle").setAttribute("aria-label", isOpen ? "إغلاق القائمة الجانبية" : "فتح القائمة الجانبية");
+    $("admin-sidebar").setAttribute("aria-hidden", String(!isOpen));
+  }
+  $("sidebar-toggle").addEventListener("click", toggleSidebar);
+  $("sidebar-backdrop").addEventListener("click", closeSidebar);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSidebar();
+  });
   $("main-nav").addEventListener("click", (event) => {
     const button = event.target.closest("[data-page]");
-    if (button) navigate(button.dataset.page);
+    if (button) {
+      closeSidebar();
+      navigate(button.dataset.page);
+    }
   });
   $("content").addEventListener("click", async (event) => {
 
