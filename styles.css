@@ -130,3 +130,92 @@
   outline:3px solid rgba(34,158,217,.25);
   outline-offset:2px;
 }
+
+
+/* Stronger Sticker Hub dashboard identity */
+#dashboard .main-area{
+  background:#f2f9fd !important;
+}
+#dashboard .content-area{
+  background-color:rgba(242,249,253,.72) !important;
+  background-image:url("./assets/sticker-pattern.svg") !important;
+  background-repeat:repeat !important;
+  background-size:320px 280px !important;
+  background-position:top right !important;
+}
+#dashboard .topbar{
+  background:#ffffff !important;
+  border-bottom:1px solid #d9edf6 !important;
+}
+#dashboard .role-chip,
+#dashboard .count-chip,
+#dashboard .stat-top b{
+  background:#e2f4fc !important;
+  color:#168bc4 !important;
+}
+#dashboard .nav-link.active{
+  background:rgba(34,158,217,.22) !important;
+  box-shadow:inset -3px 0 0 #229ED9 !important;
+}
+#dashboard .text-button,
+#dashboard .action-buttons button:hover{
+  color:#168bc4 !important;
+}
+#dashboard .action-buttons button:hover{border-color:#229ED9 !important}
+#dashboard .secondary-button,
+#dashboard .credit-action{
+  background:#e5f5fc !important;
+  border-color:#bfe5f4 !important;
+  color:#168bc4 !important;
+}
+#dashboard .status.pending{
+  background:#e5f5fc !important;
+  color:#168bc4 !important;
+}
+#dashboard .stat-card,
+#dashboard .panel{
+  border-color:#dcebf3 !important;
+  box-shadow:0 6px 20px rgba(17,26,50,.055) !important;
+}
+
+/* Keep the mobile login viewport still while browser chrome changes */
+@supports (height: 100svh){
+  #login-screen.login-screen{
+    position:fixed !important;
+    inset:0 !important;
+    width:100% !important;
+    height:100svh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    display:grid !important;
+    place-items:center !important;
+    overscroll-behavior:none !important;
+  }
+}
+@media(max-width:760px){
+  body:has(#login-screen:not(.hidden)){
+    height:100%;
+    overflow:hidden !important;
+    overscroll-behavior:none !important;
+  }
+  #login-screen.login-screen{
+    position:fixed !important;
+    top:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    left:0 !important;
+    min-height:0 !important;
+    height:100vh !important;
+    height:100svh !important;
+    padding:16px !important;
+    overflow:hidden !important;
+    transform:translateZ(0);
+  }
+  #login-screen .login-card{
+    width:min(100%,420px) !important;
+    max-height:calc(100svh - 32px) !important;
+    overflow:auto !important;
+    overscroll-behavior:contain !important;
+    margin:0 !important;
+  }
+}
