@@ -1,0 +1,276 @@
+(() => {
+  "use strict";
+  const cfg = window.STICKER_FACTORY_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const state = { accessToken: "", refreshToken: "", role: "", page: "overview", loading: false };
+  const titles = {
+    overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
+    reports: "البلاغات", plans: "الباقات", providers: "مزودو التوليد", audit: "سجل النشاط"
+  };
+  const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
+  const supabaseBase = String(cfg.SUPABASE_URL || "").replace(/\/$/, "");
+  const publishableKey = String(cfg.SUPABASE_PUBLISHABLE_KEY || "");
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+  function date(value) {
+    if (!value) return "—";
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleString("ar-EG");
+  }
+  function money(minor, currency) {
+    const amount = Number(minor || 0) / 100;
+    return new Intl.NumberFormat("ar-EG", { style: "currency", currency: currency || "USD", maximumFractionDigits: 2 }).format(amount);
+  }
+  function showToast(message, isError = false) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.className = "toast visible" + (isError ? " error" : "");
+    window.setTimeout(() => { toast.className = "toast"; }, 3200);
+  }
+  function showLogin(message = "") {
+    $("dashboard").classList.add("hidden");
+    $("login-screen").classList.remove("hidden");
+    $("login-error").textContent = message;
+  }
+  function showDashboard() {
+    $("login-screen").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("role-chip").textContent = state.role.toUpperCase();
+  }
+  function persistSession() {
+    sessionStorage.setItem("sf_access", state.accessToken);
+    sessionStorage.setItem("sf_refresh", state.refreshToken);
+  }
+  function restoreSession() {
+    state.accessToken = sessionStorage.getItem("sf_access") || "";
+    state.refreshToken = sessionStorage.getItem("sf_refresh") || "";
+  }
+  function clearSession() {
+    state.accessToken = "";
+    state.refreshToken = "";
+    state.role = "";
+    sessionStorage.removeItem("sf_access");
+    sessionStorage.removeItem("sf_refresh");
+  }
+  async function signIn(email, password) {
+    if (!supabaseBase || !publishableKey || !apiBase) throw new Error("إعدادات الاتصال غير مكتملة. راجع ملف config.js.");
+    const response = await fetch(supabaseBase + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "apikey": publishableKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token) throw new Error(data.msg || data.message || "بيانات الدخول غير صحيحة.");
+    state.accessToken = data.access_token;
+    state.refreshToken = data.refresh_token || "";
+    persistSession();
+    await verifyAdmin();
+  }
+  async function refreshSession() {
+    if (!state.refreshToken) return false;
+    const response = await fetch(supabaseBase + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "apikey": publishableKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: state.refreshToken })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token) return false;
+    state.accessToken = data.access_token;
+    state.refreshToken = data.refresh_token || state.refreshToken;
+    persistSession();
+    return true;
+  }
+  async function api(path, options = {}, retried = false) {
+    const response = await fetch(apiBase + path, {
+      ...options,
+      headers: {
+        "Authorization": "Bearer " + state.accessToken,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    if (response.status === 401 && !retried && await refreshSession()) return api(path, options, true);
+    if (response.status === 401) {
+      clearSession();
+      showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+      throw new Error("انتهت الجلسة");
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || data.message || "تعذر تحميل البيانات.");
+    return data;
+  }
+  async function verifyAdmin() {
+    const data = await api("/v1/admin/me");
+    state.role = data.role || "admin";
+    showDashboard();
+    await navigate("overview");
+  }
+  function setLoading() {
+    $("content").innerHTML = '<div class="loading-state">جارٍ تحميل البيانات…</div>';
+  }
+  function statCard(label, value, hint, icon) {
+    return '<article class="stat-card"><div class="stat-top"><span>' + escapeHtml(label) + '</span><b>' + icon + '</b></div><strong>' + Number(value || 0).toLocaleString("ar-EG") + '</strong><small>' + escapeHtml(hint) + '</small></article>';
+  }
+  function table(headers, rows, emptyText = "لا توجد بيانات لعرضها") {
+    if (!rows.length) return '<div class="empty-state">' + escapeHtml(emptyText) + '</div>';
+    return '<div class="table-wrap"><table><thead><tr>' + headers.map(x => '<th>' + escapeHtml(x) + '</th>').join("") + '</tr></thead><tbody>' + rows.map(row => '<tr>' + row.map(cell => '<td>' + cell + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
+  }
+  function status(value) {
+    const key = String(value || "unknown").toLowerCase();
+    const safe = ["active", "succeeded", "resolved", "enabled"].includes(key) ? "good" :
+      ["failed", "suspended", "dismissed", "disabled"].includes(key) ? "bad" :
+      ["processing", "queued", "open", "reviewing"].includes(key) ? "pending" : "neutral";
+    return '<span class="status ' + safe + '">' + escapeHtml(value || "غير محدد") + '</span>';
+  }
+  async function renderOverview() {
+    const [overview, jobs, reports] = await Promise.all([
+      api("/v1/admin/overview"), api("/v1/admin/generations?limit=6"), api("/v1/admin/reports?limit=5")
+    ]);
+    const o = overview.overview || {};
+    $("content").innerHTML =
+      '<div class="welcome-row"><div><h2>أهلًا بيك في مركز التحكم</h2><p>متابعة تشغيل StickerFactory وإدارة بيانات المنصة من مكان واحد.</p></div><span class="live-label"><i></i> بيانات مباشرة</span></div>' +
+      '<div class="stats-grid">' +
+      statCard("إجمالي المستخدمين", o.users, "الحسابات المسجلة", "♙") +
+      statCard("الاستيكرات", o.stickers, "الأصول المحفوظة", "✦") +
+      statCard("عمليات التوليد", o.generations, "كل الطلبات", "◷") +
+      statCard("البلاغات", o.reports, "بلاغات المجتمع", "⚑") +
+      statCard("مزودو التوليد", o.providers, "المزودون المسجلون", "⌘") +
+      '</div><div class="two-column"><section class="panel"><div class="panel-heading"><h3>أحدث عمليات التوليد</h3><button class="text-button" data-go="generations">عرض الكل</button></div>' +
+      table(["الطلب", "النوع", "الحالة", "التقدم", "التاريخ"], (jobs.items || []).map(x => [
+        '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>', escapeHtml(x.generation_type),
+        status(x.status), escapeHtml(x.progress) + "%", date(x.created_at)
+      ])) +
+      '</section><section class="panel"><div class="panel-heading"><h3>بلاغات تحتاج مراجعة</h3><button class="text-button" data-go="reports">عرض الكل</button></div>' +
+      table(["السبب", "الحالة", "تاريخ البلاغ"], (reports.items || []).map(x => [
+        escapeHtml(x.reason), status(x.status), date(x.created_at)
+      ])) + '</section></div>';
+  }
+  async function renderUsers() {
+    const data = await api("/v1/admin/users?limit=50");
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>المستخدمون</h2><p>الحسابات المسجلة ورصيد كل حساب.</p></div><span class="count-chip">' + (data.items || []).length + ' نتيجة</span></div>' +
+      table(["المستخدم", "Telegram ID", "اسم المستخدم", "الحالة", "الرصيد", "تاريخ التسجيل"], (data.items || []).map(x => [
+        '<strong>' + escapeHtml(x.display_name || "بدون اسم") + '</strong><small class="subline">' + escapeHtml(String(x.id).slice(0, 12)) + '</small>',
+        escapeHtml(x.telegram_id || "—"), escapeHtml(x.telegram_username ? "@" + x.telegram_username : "—"),
+        status(x.account_status), Number(x.credit_balance || 0).toLocaleString("ar-EG"), date(x.created_at)
+      ])) + '</section>';
+  }
+  async function renderGenerations() {
+    const data = await api("/v1/admin/generations?limit=75");
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>عمليات التوليد</h2><p>حالة المهام ومعلومات التنفيذ الأساسية.</p></div></div>' +
+      table(["المهمة", "المستخدم", "النوع", "الوصف", "الحالة", "التقدم", "الرصيد المستخدم", "التاريخ"], (data.items || []).map(x => [
+        '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
+        '<code>' + escapeHtml(String(x.user_id).slice(0, 8)) + '</code>',
+        escapeHtml(x.generation_type), escapeHtml(x.prompt), status(x.status),
+        escapeHtml(x.progress) + "%", Number(x.charged_credits || 0).toLocaleString("ar-EG"), date(x.created_at)
+      ])) + '</section>';
+  }
+  async function renderReports() {
+    const data = await api("/v1/admin/reports?status=open&limit=75");
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>بلاغات المجتمع</h2><p>البلاغات المفتوحة التي تنتظر مراجعة إدارية.</p></div></div>' +
+      table(["رقم البلاغ", "صاحب البلاغ", "الاستيكر", "السبب", "التفاصيل", "الحالة", "التاريخ"], (data.items || []).map(x => [
+        '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
+        '<code>' + escapeHtml(String(x.reporter_id).slice(0, 8)) + '</code>',
+        '<code>' + escapeHtml(String(x.sticker_id).slice(0, 8)) + '</code>',
+        escapeHtml(x.reason), escapeHtml(x.details || "—"), status(x.status), date(x.created_at)
+      ])) + '</section>';
+  }
+  async function renderPlans() {
+    const data = await api("/v1/admin/plans");
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>الباقات</h2><p>الخطط والرصيد الشهري والإعدادات الحالية.</p></div></div>' +
+      table(["الباقة", "الكود", "السعر", "الدورة", "الرصيد الشهري", "الحالة", "الترتيب"], (data.items || []).map(x => [
+        '<strong>' + escapeHtml(x.name) + '</strong><small class="subline">' + escapeHtml(x.description || "") + '</small>',
+        '<code>' + escapeHtml(x.code) + '</code>', money(x.price_minor, x.currency),
+        escapeHtml(x.billing_period), Number(x.monthly_credits || 0).toLocaleString("ar-EG"),
+        status(x.is_active ? "active" : "disabled"), escapeHtml(x.sort_order)
+      ])) + '</section>';
+  }
+  async function renderProviders() {
+    const data = await api("/v1/admin/providers");
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>مزودو التوليد</h2><p>إعدادات التوجيه والحالة. أي مفاتيح حساسة تُحجب تلقائيًا.</p></div></div>' +
+      table(["المزود", "النوع", "القدرات", "الأولوية", "الحالة", "الإعدادات غير الحساسة"], (data.items || []).map(x => [
+        '<strong>' + escapeHtml(x.display_name) + '</strong><small class="subline">' + escapeHtml(x.code) + '</small>',
+        escapeHtml(x.provider_type), escapeHtml((x.capabilities || []).join("، ")),
+        escapeHtml(x.priority), status(x.is_enabled ? "enabled" : "disabled"),
+        '<pre class="config-preview">' + escapeHtml(JSON.stringify(x.config || {}, null, 2)) + '</pre>'
+      ])) + '</section>';
+  }
+  async function renderAudit() {
+    const data = await api("/v1/admin/audit-logs?limit=75");
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>سجل النشاط</h2><p>سجل الأحداث الإدارية المسجلة في النظام.</p></div></div>' +
+      table(["الفاعل", "الإجراء", "نوع العنصر", "معرّف العنصر", "التفاصيل", "التاريخ"], (data.items || []).map(x => [
+        '<code>' + escapeHtml(String(x.actor_id || "system").slice(0, 12)) + '</code>',
+        escapeHtml(x.action), escapeHtml(x.entity_type), escapeHtml(x.entity_id || "—"),
+        '<pre class="config-preview">' + escapeHtml(JSON.stringify(x.details || {}, null, 2)) + '</pre>',
+        date(x.created_at)
+      ])) + '</section>';
+  }
+  async function navigate(page) {
+    if (!titles[page] || state.loading) return;
+    state.page = page;
+    state.loading = true;
+    $("page-title").textContent = titles[page];
+    document.querySelectorAll(".nav-link").forEach(button => button.classList.toggle("active", button.dataset.page === page));
+    setLoading();
+    try {
+      const renderers = {
+        overview: renderOverview, users: renderUsers, generations: renderGenerations,
+        reports: renderReports, plans: renderPlans, providers: renderProviders, audit: renderAudit
+      };
+      await renderers[page]();
+    } catch (error) {
+      $("content").innerHTML = '<div class="error-panel"><strong>تعذر تحميل القسم</strong><p>' + escapeHtml(error.message) + '</p><button id="retry-button" class="secondary-button">إعادة المحاولة</button></div>';
+      $("retry-button")?.addEventListener("click", () => { state.loading = false; navigate(page); });
+    } finally {
+      state.loading = false;
+    }
+  }
+  async function logout() {
+    try {
+      if (state.accessToken && apiBase) await api("/v1/auth/logout", { method: "POST" });
+    } catch (_) {}
+    clearSession();
+    showLogin();
+  }
+
+  $("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector("button[type=submit]");
+    button.disabled = true;
+    button.textContent = "جارٍ التحقق…";
+    $("login-error").textContent = "";
+    try {
+      const form = new FormData(event.currentTarget);
+      await signIn(String(form.get("email") || "").trim(), String(form.get("password") || ""));
+    } catch (error) {
+      clearSession();
+      showLogin(error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "تسجيل الدخول";
+    }
+  });
+  $("main-nav").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (button) navigate(button.dataset.page);
+  });
+  $("content").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-go]");
+    if (button) navigate(button.dataset.go);
+  });
+  $("refresh-button").addEventListener("click", () => navigate(state.page));
+  $("logout-button").addEventListener("click", logout);
+
+  restoreSession();
+  if (state.accessToken) {
+    verifyAdmin().catch((error) => {
+      clearSession();
+      showLogin(error.message || "تعذر استعادة الجلسة.");
+    });
+  } else {
+    showLogin();
+  }
+})();
