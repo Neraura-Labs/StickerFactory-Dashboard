@@ -311,9 +311,8 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
 }
 
 /* ================================================================
-   طبقات الخلفية: بلور خفيف + ستيكرز متحركة + الكارد فوق الكل
+   طبقات الخلفية: بلور خفيف + ستيكرز متحركة (عوم/ميل + تتبع الضغطة)
    isolation:isolate بتضمن إن ترتيب الطبقات مقفول جوه login-screen
-   ولا حاجة من بره تقدر تأثر عليه أو تتعارض معاه
    ================================================================ */
 #login-screen.login-screen{
   position:relative !important;
@@ -345,10 +344,16 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
   will-change:transform;
 }
 
+/* الطبقة الخارجية لكل ستيكر: بتتحرك بالضغطة فقط (translate من الـ JS) */
 .sticker-item{
   position:absolute;
-  transform:translate(-50%,-50%) scale(var(--s,1));
   will-change:transform;
+}
+
+/* الطبقة الداخلية: عندها حركة العوم والميل الدايمة */
+.sticker-anim{
+  display:inline-block;
+  transform:translate(-50%,-50%) scale(var(--s,1));
   opacity:.65;
 }
 
@@ -393,16 +398,16 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
 }
 
 @media(prefers-reduced-motion:reduce){
-  .sticker-item{ animation:none !important; }
+  .sticker-anim{ animation:none !important; }
 }
 
 /* ================================================================
-   ستايل الكارت الزجاجي (Glassmorphism) - آخر تعديل
+   ستايل الكارت الزجاجي (Glassmorphism)
    ================================================================ */
 #login-screen .login-card{
   background:rgba(255,255,255,.45) !important;
   backdrop-filter:blur(18px) saturate(160%) !important;
   -webkit-backdrop-filter:blur(18px) saturate(160%) !important;
-  border:1px solid rgba(255,255,255,.6) !important;
+  border:1px solid rgba(255,255,255,.5) !important;
   box-shadow:0 20px 60px rgba(17,26,50,.15) !important;
 }
