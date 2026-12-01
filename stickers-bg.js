@@ -24,7 +24,7 @@
     () => bubble("OK", "#111A32"),
   ];
 
-  let stickerLayer = null;
+  let items = [];
 
   function buildBackground() {
     const loginScreen = document.getElementById("login-screen");
@@ -33,102 +33,131 @@
     const blurLayer = document.createElement("div");
     blurLayer.id = "login-blur-bg";
 
-    stickerLayer = document.createElement("div");
+    const stickerLayer = document.createElement("div");
     stickerLayer.id = "sticker-bg-fixed";
 
     const count = 55;
     for (let i = 0; i < count; i++) {
+      // الطبقة الخارجية: بتتحرك بالضغطة (touch-follow) عبر transform
       const wrap = document.createElement("div");
       wrap.className = "sticker-item";
-      wrap.innerHTML = STICKER_TYPES[Math.floor(Math.random() * STICKER_TYPES.length)]();
 
-      wrap.style.left = Math.random() * 100 + "%";
-      wrap.style.top = Math.random() * 100 + "%";
+      // الطبقة الداخلية: عندها حركة العوم والميل الدايمة (float/wiggle)
+      const inner = document.createElement("div");
+      inner.className = "sticker-anim";
+      inner.innerHTML = STICKER_TYPES[Math.floor(Math.random() * STICKER_TYPES.length)]();
 
       const scale = 0.6 + Math.random() * 0.7;
-      wrap.style.setProperty("--s", scale);
+      inner.style.setProperty("--s", scale);
 
       const floatDur = 4 + Math.random() * 5;
       const wiggleDur = 3 + Math.random() * 4;
       const delay = Math.random() * 4;
       const floatAnim = Math.random() > 0.5 ? "sticker-float-a" : "sticker-float-b";
 
-      wrap.style.animation =
+      inner.style.animation =
         `${floatAnim} ${floatDur}s ease-in-out ${delay}s infinite, ` +
         `sticker-wiggle ${wiggleDur}s ease-in-out ${delay}s infinite`;
 
+      wrap.appendChild(inner);
       stickerLayer.appendChild(wrap);
+
+      items.push({
+        el: wrap,
+        rx: Math.random(), // موضع نسبي (0-1) بالنسبة لعرض الشاشة
+        ry: Math.random(), // موضع نسبي (0-1) بالنسبة لارتفاع الشاشة
+        bx: 0, by: 0,      // الموضع الأصلي بالبكسل (يتحسب حسب حجم الشاشة)
+        ox: 0, oy: 0,      // الإزاحة الحالية بسبب الضغطة
+        vx: 0, vy: 0,      // السرعة (للحركة الطبيعية/الزنبرك)
+      });
     }
 
     loginScreen.prepend(stickerLayer);
     loginScreen.prepend(blurLayer);
 
-    initMotionParallax();
+    recalcBasePositions();
+    window.addEventListener("resize", recalcBasePositions);
+    window.addEventListener("orientationchange", recalcBasePositions);
+
+    initTouchFollow();
   }
 
-  // ===== حركة الستيكرز مع حركة الموبايل (ترجع لمكانها لو ثبت) =====
-  function initMotionParallax() {
-    let offsetX = 0, offsetY = 0;
-    let velX = 0, velY = 0;
+  function recalcBasePositions() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    items.forEach((it) => {
+      it.bx = it.rx * w;
+      it.by = it.ry * h;
+    });
+  }
 
-    const STIFFNESS = 0.06;   // قوة الرجوع للمنتصف (الزنبرك)
-    const DAMPING = 0.88;     // تخميد الحركة (كل ما قل الرقم كل ما رجعت أسرع)
-    const SENSITIVITY = 0.9;  // حساسية الاستجابة لحركة الموبايل
-    const MAX_OFFSET = 28;    // أقصى مسافة تتحرك فيها الستيكرز (بالبكسل)
+  // ===== الستيكرز تتجمع عند نقطة الضغط وتتبع حركة الإصبع، وترجع لمكانها لما تسيب الشاشة =====
+  function initTouchFollow() {
+    let touchActive = false;
+    let touchX = 0;
+    let touchY = 0;
 
-    function onMotion(event) {
-      const acc = event.accelerationIncludingGravity || event.acceleration;
-      if (!acc) return;
-      const ax = acc.x || 0;
-      const ay = acc.y || 0;
-      velX += ax * SENSITIVITY;
-      velY += -ay * SENSITIVITY;
+    const RADIUS = 240;      // نطاق تأثير الضغطة (بالبكسل) حوالين نقطة اللمس
+    const ATTRACT = 0.1;     // قوة الجذب ناحية نقطة الضغط
+    const STIFFNESS = 0.05;  // قوة الرجوع للمكان الأصلي (زنبرك) لما تسيب الشاشة
+    const DAMPING = 0.82;    // تخميد الحركة عشان تبقى ناعمة مش مهتزة
+
+    function setTouchPos(e) {
+      const point = (e.touches && e.touches[0]) || e;
+      touchX = point.clientX;
+      touchY = point.clientY;
     }
+    function onStart(e) {
+      touchActive = true;
+      setTouchPos(e);
+    }
+    function onMove(e) {
+      if (touchActive) setTouchPos(e);
+    }
+    function onEnd() {
+      touchActive = false;
+    }
+
+    document.addEventListener("touchstart", onStart, { passive: true });
+    document.addEventListener("touchmove", onMove, { passive: true });
+    document.addEventListener("touchend", onEnd, { passive: true });
+    document.addEventListener("touchcancel", onEnd, { passive: true });
+
+    // دعم الماوس كمان عشان تقدر تجرب التأثير من الكمبيوتر
+    document.addEventListener("mousedown", onStart);
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onEnd);
 
     function tick() {
-      // قوة زنبرك تسحب العناصر للمنتصف (offset = 0)
-      velX += -offsetX * STIFFNESS;
-      velY += -offsetY * STIFFNESS;
-      velX *= DAMPING;
-      velY *= DAMPING;
-      offsetX += velX;
-      offsetY += velY;
+      items.forEach((it) => {
+        const curX = it.bx + it.ox;
+        const curY = it.by + it.oy;
 
-      offsetX = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, offsetX));
-      offsetY = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, offsetY));
+        if (touchActive) {
+          const dx = touchX - curX;
+          const dy = touchY - curY;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (dist < RADIUS) {
+            const pull = (1 - dist / RADIUS) * ATTRACT;
+            it.vx += dx * pull;
+            it.vy += dy * pull;
+          }
+        } else {
+          it.vx += -it.ox * STIFFNESS;
+          it.vy += -it.oy * STIFFNESS;
+        }
 
-      if (stickerLayer) {
-        stickerLayer.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
-      }
+        it.vx *= DAMPING;
+        it.vy *= DAMPING;
+        it.ox += it.vx;
+        it.oy += it.vy;
+
+        it.el.style.transform = `translate(${it.ox}px, ${it.oy}px)`;
+      });
       requestAnimationFrame(tick);
     }
 
-    function enableMotion() {
-      window.addEventListener("devicemotion", onMotion);
-      requestAnimationFrame(tick);
-    }
-
-    // iOS 13+ بيحتاج إذن صريح من المستخدم (لازم يتم بعد لمسة/ضغطة)
-    const needsPermission =
-      typeof DeviceMotionEvent !== "undefined" &&
-      typeof DeviceMotionEvent.requestPermission === "function";
-
-    if (needsPermission) {
-      const requestOnce = () => {
-        DeviceMotionEvent.requestPermission()
-          .then((state) => {
-            if (state === "granted") enableMotion();
-          })
-          .catch(() => {});
-        document.removeEventListener("touchstart", requestOnce);
-        document.removeEventListener("click", requestOnce);
-      };
-      document.addEventListener("touchstart", requestOnce, { once: true });
-      document.addEventListener("click", requestOnce, { once: true });
-    } else {
-      // أندرويد ومعظم المتصفحات التانية مش محتاجة إذن
-      enableMotion();
-    }
+    requestAnimationFrame(tick);
   }
 
   document.addEventListener("DOMContentLoaded", buildBackground);
