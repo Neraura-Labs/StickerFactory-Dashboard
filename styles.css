@@ -7,3 +7,12 @@
 .brand-logo-login{display:block;width:min(100%,270px);height:auto;margin:0 auto 20px}
 .brand-logo-sidebar{display:block;width:184px;max-width:100%;height:auto}
 .sidebar-brand{min-height:66px;justify-content:center;padding:3px 4px 30px}
+
+/* Login card branding: compact left-aligned logo and Telegram-blue accents */
+.login-card{position:relative}
+.brand-logo-login{display:block;width:150px;max-width:42%;height:auto;margin:0 0 18px auto}
+.login-screen{background:radial-gradient(circle at 80% 10%,#dff3fc 0,transparent 34%),var(--bg)}
+.login-card .eyebrow{color:#229ED9}
+.login-card input:focus{border-color:#229ED9;box-shadow:0 0 0 3px #229ED91a}
+.login-card .primary-button{background:#229ED9}
+.login-card .primary-button:hover{background:#168bc4}
