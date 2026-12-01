@@ -29,7 +29,7 @@ All data is loaded from the role-protected `/v1/admin/*` backend endpoints. The 
 
 ## Current scope
 
-This first dashboard delivery is read-only. It intentionally does not expose credit adjustments, moderation decisions, provider activation, or plan edits until their server-side validation, audit logging, and role matrix are implemented and tested.
+The dashboard includes controlled management actions for account status, credit adjustments, report moderation, publication review, provider activation, and plan edits. Every action is shown only when the backend advertises its feature gate for the signed-in role. Privileged changes are validated server-side and written through audited database operations. Features whose SQL proposals are not yet deployed remain disabled and are not activated by frontend configuration alone.
 
 
 ## Public sticker moderation
