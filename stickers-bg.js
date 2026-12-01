@@ -101,17 +101,70 @@
 
     const STIFFNESS = 0.28;
     const DAMPING = 0.70;
-    const CLUSTER_RADIUS_MIN = 70;
-    const CLUSTER_RADIUS_MAX = 190;
+    const CLUSTER_RADIUS = 178;
+    const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+    const SHAPES = ["circle", "star", "triangle", "square", "diamond", "hexagon"];
+    let shapeIndex = -1;
 
-    // توزيع ثابت لكل ستيكر حول نقطة اللمس حتى لا تتكدس كلها فوق بعضها.
-    items.forEach((it, index) => {
-      const angle = index * 2.399963229728653;
-      const radius = CLUSTER_RADIUS_MIN +
-        ((index * 47) % 100) / 100 * (CLUSTER_RADIUS_MAX - CLUSTER_RADIUS_MIN);
-      it.clusterX = Math.cos(angle) * radius;
-      it.clusterY = Math.sin(angle) * radius;
-    });
+    // يحسب نقطة على حدود شكل منتظم عند زاوية محددة.
+    function polygonBoundaryRadius(theta, sides, rotation, radius) {
+      const apothem = radius * Math.cos(Math.PI / sides);
+      const sector = (Math.PI * 2) / sides;
+      const normalAngle = rotation + Math.PI / sides;
+      const delta = ((theta - normalAngle + sector / 2) % sector + sector) % sector - sector / 2;
+      return apothem / Math.cos(delta);
+    }
+
+    // تقاطع شعاع خارج من المركز مع حدود النجمة ذات الرؤوس العشرة.
+    function starBoundaryRadius(theta, radius) {
+      const vertices = [];
+      for (let i = 0; i < 10; i++) {
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? radius : radius * 0.46;
+        vertices.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+      }
+
+      const dx = Math.cos(theta);
+      const dy = Math.sin(theta);
+      for (let i = 0; i < vertices.length; i++) {
+        const a = vertices[i];
+        const b = vertices[(i + 1) % vertices.length];
+        const ex = b.x - a.x;
+        const ey = b.y - a.y;
+        const denominator = dx * ey - dy * ex;
+        if (Math.abs(denominator) < 1e-8) continue;
+
+        const t = (a.x * ey - a.y * ex) / denominator;
+        const u = (a.x * dy - a.y * dx) / denominator;
+        if (t >= 0 && u >= 0 && u <= 1) return t;
+      }
+      return radius;
+    }
+
+    function getShapeBoundary(shape, theta) {
+      if (shape === "circle") return CLUSTER_RADIUS;
+      if (shape === "star") return starBoundaryRadius(theta, CLUSTER_RADIUS);
+      if (shape === "triangle") return polygonBoundaryRadius(theta, 3, -Math.PI / 2, CLUSTER_RADIUS);
+      if (shape === "square") return polygonBoundaryRadius(theta, 4, -Math.PI / 2, CLUSTER_RADIUS);
+      if (shape === "diamond") return polygonBoundaryRadius(theta, 4, -Math.PI / 4, CLUSTER_RADIUS);
+      return polygonBoundaryRadius(theta, 6, -Math.PI / 2, CLUSTER_RADIUS);
+    }
+
+    // كل ضغطة تختار نمطًا مختلفًا، مع توزيع متوازن للستيكرز داخل حدوده.
+    function arrangeCluster() {
+      shapeIndex = (shapeIndex + 1) % SHAPES.length;
+      const shape = SHAPES[shapeIndex];
+
+      items.forEach((it, index) => {
+        const angle = index * GOLDEN_ANGLE - Math.PI / 2;
+        const fill = Math.sqrt((index + 0.5) / items.length);
+        const distance = getShapeBoundary(shape, angle) * fill;
+        it.clusterX = Math.cos(angle) * distance;
+        it.clusterY = Math.sin(angle) * distance;
+      });
+    }
+
+    arrangeCluster();
 
     function updatePointer(e) {
       const rect = document.getElementById("sticker-bg-fixed").getBoundingClientRect();
@@ -123,6 +176,7 @@
       if (e.isPrimary === false) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       pointerActive = true;
+      arrangeCluster();
       updatePointer(e);
     }
 
