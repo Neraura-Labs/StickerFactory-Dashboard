@@ -187,7 +187,8 @@
   async function renderPublications() {
     const data = await api("/v1/admin/publications?limit=75");
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>طلبات نشر الاستيكرات</h2><p>الاستيكرات التي طلب أصحابها إضافتها للمكتبة العامة. الموافقة أو الرفض يُسجّل في سجل التدقيق.</p></div></div>' +
-      table(["الاستيكر", "المالك", "العنوان", "النوع", "تاريخ الطلب", "الإجراء"], (data.items || []).map(x => [
+      table(["المعاينة", "الاستيكر", "المالك", "العنوان", "النوع", "تاريخ الطلب", "الإجراء"], (data.items || []).map(x => [
+        x.preview_url ? (x.generation_type === "static" ? '<a href="' + escapeHtml(x.preview_url) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(x.preview_url) + '" alt="معاينة الاستيكر" width="64" height="64" style="object-fit:contain;border-radius:8px"></a>' : '<a href="' + escapeHtml(x.preview_url) + '" target="_blank" rel="noopener">فتح الملف</a>') : '<span class="muted">لا توجد معاينة</span>',
         '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
         '<code>' + escapeHtml(String(x.owner_id).slice(0, 8)) + '</code>',
         escapeHtml(x.title || "بدون عنوان"),
