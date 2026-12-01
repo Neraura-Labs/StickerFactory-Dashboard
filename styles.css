@@ -2,3 +2,8 @@
 .action-buttons{display:flex;gap:5px;align-items:center}.action-buttons button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 8px;font-size:9px;color:var(--navy)}.action-buttons button:hover{border-color:var(--purple);color:var(--purple)}.action-buttons button:disabled{opacity:.5;cursor:wait}
 
 .credit-action{border:1px solid #ded5ff;background:#f6f3ff;color:var(--purple);border-radius:7px;padding:7px 10px;font-size:10px;font-weight:700;white-space:nowrap}.credit-action:hover{background:#eee8ff}.credit-action:disabled{opacity:.55;cursor:wait}
+
+/* Sticker Hub wordmark */
+.brand-logo-login{display:block;width:min(100%,270px);height:auto;margin:0 auto 20px}
+.brand-logo-sidebar{display:block;width:184px;max-width:100%;height:auto}
+.sidebar-brand{min-height:66px;justify-content:center;padding:3px 4px 30px}
