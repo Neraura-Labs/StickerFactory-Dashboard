@@ -507,3 +507,5 @@ body.sidebar-drawer-open{overflow:hidden}
 /* Telegram-blue notification icon in the dashboard top bar */
 #dashboard .notification-icon{width:37px;height:37px;display:inline-grid;place-items:center;border:1px solid #d8edf8;border-radius:10px;background:#eaf6fc;color:#229ED9;font-size:23px;line-height:1;font-weight:700;flex:0 0 37px}
 #dashboard .live-label i,#dashboard .status-dot{display:none!important}
+
+#dashboard .notification-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
