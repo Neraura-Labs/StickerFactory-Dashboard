@@ -11,7 +11,7 @@
 </head>
 <body>
   <div id="dashboard" class="app-shell hidden">
-    <aside class="sidebar">
+    <aside id="admin-sidebar" class="sidebar" aria-hidden="true">
       <div class="sidebar-brand">
         <img class="brand-logo-sidebar" src="../assets/sticker-hub-logo.png.png" alt="Sticker Hub">
       </div>
@@ -32,10 +32,12 @@
       </div>
     </aside>
 
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
     <main class="main-area">
       <header class="topbar">
         <div><p class="eyebrow">ADMINISTRATION</p><h1 id="page-title">نظرة عامة</h1></div>
-        <div class="topbar-actions"><span id="role-chip" class="role-chip">ADMIN</span><button id="refresh-button" class="icon-button" title="تحديث البيانات">↻</button></div>
+        <div class="topbar-actions"><button id="sidebar-toggle" class="icon-button sidebar-toggle" type="button" aria-label="فتح القائمة الجانبية" aria-expanded="false" aria-controls="admin-sidebar" title="القائمة">☰</button><span id="role-chip" class="role-chip">ADMIN</span><button id="refresh-button" class="icon-button" title="تحديث البيانات">↻</button></div>
       </header>
       <section id="content" class="content-area">
         <div class="loading-state">جارٍ تحميل بيانات لوحة الإدارة…</div>
