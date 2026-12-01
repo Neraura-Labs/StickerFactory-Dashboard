@@ -343,3 +343,17 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
   outline:3px solid rgba(17,26,50,.22) !important;
   outline-offset:3px !important;
 }
+
+
+/* Correct login button accent to match the Sticker Hub logo blue */
+#login-screen .login-card .primary-button{
+  background:#229ED9 !important;
+  color:#FFFFFF !important;
+}
+#login-screen .login-card .primary-button:hover{
+  background:#168bc4 !important;
+}
+#login-screen .login-card .primary-button:focus-visible{
+  outline:3px solid rgba(34,158,217,.24) !important;
+  outline-offset:3px !important;
+}
