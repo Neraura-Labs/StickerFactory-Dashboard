@@ -5,7 +5,7 @@
   const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false };
   const titles = {
     overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
-    reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", providers: "مزودو التوليد", audit: "سجل النشاط"
+    reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط"
   };
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
   const supabaseBase = String(cfg.SUPABASE_URL || "").replace(/\/$/, "");
@@ -109,14 +109,14 @@
     state.userId = data.user?.id || "";
     state.features = data.features || {};
     const rolePages = {
-      owner: ["overview", "users", "generations", "reports", "publications", "plans", "providers", "audit"],
-      admin: ["overview", "users", "generations", "reports", "publications", "plans", "providers", "audit"],
+      owner: ["overview", "users", "generations", "reports", "publications", "plans", "payments", "providers", "audit"],
+      admin: ["overview", "users", "generations", "reports", "publications", "plans", "payments", "providers", "audit"],
       support: ["overview", "users", "generations"],
       moderator: ["overview", "reports", "publications"]
     };
     const allowed = rolePages[state.role] || [];
     document.querySelectorAll(".nav-link").forEach(button => {
-      button.classList.toggle("hidden", !allowed.includes(button.dataset.page));
+      button.classList.toggle("hidden", !allowed.includes(button.dataset.page) || (button.dataset.page === "payments" && !state.features.manual_topups));
     });
     showDashboard();
     await navigate("overview");
@@ -218,6 +218,43 @@
         state.features.report_review ? '<div class="action-buttons"><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="reviewing">مراجعة</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="resolved">حل</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="dismissed">رفض</button></div>' : '<span class="muted">المراجعة غير مفعلة</span>'
       ])) + '</section>';
   }
+
+  async function renderPayments() {
+    const [requests, packages] = await Promise.all([
+      api("/v1/admin/manual-payments/requests?limit=100"),
+      api("/v1/manual-payments/packages")
+    ]);
+    const methodNames = {
+      instapay: "InstaPay", vodafone_cash: "Vodafone Cash",
+      orange_cash: "Orange Cash", etisalat_cash: "Etisalat Cash", we_pay: "WE Pay"
+    };
+    const packageRows = (packages.items || []).map(item => [
+      '<strong>' + escapeHtml(item.title) + '</strong><small class="subline">' + escapeHtml(item.code) + '</small>',
+      money(item.amount_minor, "EGP"),
+      Number(item.credits || 0).toLocaleString("ar-EG"),
+      '<button data-edit-topup-package="' + escapeHtml(item.id) + '" data-package-code="' + escapeHtml(item.code) +
+        '" data-package-title="' + escapeHtml(item.title) + '" data-package-amount="' + escapeHtml(item.amount_minor) +
+        '" data-package-credits="' + escapeHtml(item.credits) + '">تعديل الباقة</button>'
+    ]);
+    const requestRows = (requests.items || []).map(item => [
+      '<code>' + escapeHtml(String(item.id).slice(0, 8)) + '</code>',
+      '<code>' + escapeHtml(String(item.user_id).slice(0, 12)) + '</code>',
+      money(item.amount_minor, item.currency || "EGP"),
+      escapeHtml(Number(item.credits_to_grant || 0).toLocaleString("ar-EG")),
+      escapeHtml(methodNames[item.payment_method] || item.payment_method),
+      '<strong>' + escapeHtml(item.reference_code || "—") + '</strong>',
+      escapeHtml(item.transaction_reference || "—"),
+      date(item.submitted_at),
+      '<div class="action-buttons"><button data-topup-review="' + escapeHtml(item.id) + '" data-topup-decision="approve">تأكيد الاستلام</button><button data-topup-review="' + escapeHtml(item.id) + '" data-topup-decision="reject">رفض</button></div>'
+    ]);
+    $("content").innerHTML =
+      '<section class="panel"><div class="panel-heading"><div><h2>طلبات التحويل المعلقة</h2><p>راجع وصول المبلغ في حساب الاستقبال قبل اعتماد أي طلب. صورة الإيصال وحدها ليست إثباتًا كافيًا.</p></div></div>' +
+      table(["رقم الطلب", "المستخدم", "المبلغ", "الرصيد المضاف", "طريقة الدفع", "كود الطلب", "رقم العملية", "وقت الإرسال", "القرار"], requestRows, "لا توجد تحويلات بانتظار المراجعة.") +
+      '</section><section class="panel" style="margin-top:16px"><div class="panel-heading"><div><h2>باقات شحن الرصيد</h2><p>كل باقة تحدد المبلغ بالجنيه وعدد الأرصدة المضافة؛ لا توجد معادلة تلقائية بين الجنيه والرصيد.</p></div><button class="secondary-button" data-new-topup-package>إضافة باقة</button></div>' +
+      table(["الباقة", "السعر", "الأرصدة", "إجراء"], packageRows, "لا توجد باقات نشطة. أضف باقة لتفعيل استقبال طلبات الشحن.") +
+      '</section>';
+  }
+
   async function renderPlans() {
     const data = await api("/v1/admin/plans");
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>الباقات</h2><p>الخطط والرصيد الشهري والإعدادات الحالية.</p></div></div>' +
@@ -260,7 +297,7 @@
     try {
       const renderers = {
         overview: renderOverview, users: renderUsers, generations: renderGenerations,
-        reports: renderReports, publications: renderPublications, plans: renderPlans, providers: renderProviders, audit: renderAudit
+        reports: renderReports, publications: renderPublications, plans: renderPlans, payments: renderPayments, providers: renderProviders, audit: renderAudit
       };
       await renderers[page]();
     } catch (error) {
@@ -300,6 +337,73 @@
     if (button) navigate(button.dataset.page);
   });
   $("content").addEventListener("click", async (event) => {
+
+    const topupReview = event.target.closest("[data-topup-review]");
+    if (topupReview) {
+      const requestId = topupReview.dataset.topupReview;
+      const decision = topupReview.dataset.topupDecision;
+      if (!window.confirm(decision === "approve"
+        ? "هل تحققت من وصول التحويل في حساب الاستقبال نفسه؟ سيتم إضافة الرصيد فور الموافقة."
+        : "تأكيد رفض طلب التحويل؟")) return;
+      const reason = decision === "reject" ? window.prompt("اكتب سبب رفض التحويل (مطلوب):") : null;
+      if (decision === "reject" && (reason === null || !reason.trim())) return;
+      topupReview.disabled = true;
+      try {
+        await api("/v1/admin/manual-payments/requests/" + encodeURIComponent(requestId) + "/review", {
+          method: "POST",
+          body: JSON.stringify({ decision, reason: reason ? reason.trim() : null })
+        });
+        showToast(decision === "approve" ? "تم اعتماد التحويل وإضافة الرصيد." : "تم رفض طلب التحويل.");
+        await navigate("payments");
+      } catch (error) {
+        showToast(error.message, true);
+        topupReview.disabled = false;
+      }
+      return;
+    }
+    const packageButton = event.target.closest("[data-new-topup-package], [data-edit-topup-package]");
+    if (packageButton) {
+      const isEdit = packageButton.hasAttribute("data-edit-topup-package");
+      const packageId = isEdit ? packageButton.dataset.editTopupPackage : null;
+      const code = window.prompt("كود الباقة (إنجليزي وأرقام وشرطة فقط):", packageButton.dataset.packageCode || "");
+      if (code === null) return;
+      const title = window.prompt("اسم الباقة:", packageButton.dataset.packageTitle || "");
+      if (title === null) return;
+      const amountText = window.prompt("السعر بالجنيه (مثال 50.00):", isEdit ? String(Number(packageButton.dataset.packageAmount) / 100) : "");
+      if (amountText === null) return;
+      const amount = Number(amountText);
+      const creditsText = window.prompt("عدد الأرصدة التي سيحصل عليها المستخدم:", packageButton.dataset.packageCredits || "");
+      if (creditsText === null) return;
+      const credits = Number(creditsText);
+      if (!/^[a-z0-9_-]{2,40}$/.test(code) || title.trim().length < 2 ||
+          !Number.isFinite(amount) || amount < 1 || amount > 100000 ||
+          !Number.isSafeInteger(credits) || credits < 1 || credits > 1000000) {
+        showToast("راجع كود الباقة والاسم والسعر وعدد الأرصدة.", true);
+        return;
+      }
+      if (!window.confirm("تأكيد حفظ الباقة وتفعيلها للمستخدمين؟")) return;
+      packageButton.disabled = true;
+      try {
+        await api("/v1/admin/manual-payments/packages", {
+          method: "PUT",
+          body: JSON.stringify({
+            package_id: packageId,
+            code,
+            title: title.trim(),
+            amount_minor: Math.round(amount * 100),
+            credits,
+            is_active: true,
+            sort_order: 0
+          })
+        });
+        showToast("تم حفظ باقة الشحن.");
+        await navigate("payments");
+      } catch (error) {
+        showToast(error.message, true);
+        packageButton.disabled = false;
+      }
+      return;
+    }
     const reconcileButton = event.target.closest("[data-reconcile-job]");
     if (reconcileButton) {
       const jobId = reconcileButton.dataset.reconcileJob;
