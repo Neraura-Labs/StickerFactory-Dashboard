@@ -88,71 +88,62 @@
     items.forEach((it) => {
       it.bx = it.rx * w;
       it.by = it.ry * h;
+      it.el.style.left = `${it.bx}px`;
+      it.el.style.top = `${it.by}px`;
     });
   }
 
-  // ===== الستيكرز تتجمع عند نقطة الضغط وتتبع حركة الإصبع، وترجع لمكانها لما تسيب الشاشة =====
+  // ===== كل الستيكرز تتجمع عند نقطة الضغط وتتبعها، ثم ترجع لمواضعها الأصلية =====
   function initTouchFollow() {
-    let touchActive = false;
-    let touchX = 0;
-    let touchY = 0;
+    let pointerActive = false;
+    let pointerX = 0;
+    let pointerY = 0;
 
-    const RADIUS = 240;      // نطاق تأثير الضغطة (بالبكسل) حوالين نقطة اللمس
-    const ATTRACT = 0.1;     // قوة الجذب ناحية نقطة الضغط
-    const STIFFNESS = 0.05;  // قوة الرجوع للمكان الأصلي (زنبرك) لما تسيب الشاشة
-    const DAMPING = 0.82;    // تخميد الحركة عشان تبقى ناعمة مش مهتزة
+    const STIFFNESS = 0.16;
+    const DAMPING = 0.76;
 
-    function setTouchPos(e) {
-      const point = (e.touches && e.touches[0]) || e;
-      touchX = point.clientX;
-      touchY = point.clientY;
-    }
     function onStart(e) {
-      touchActive = true;
-      setTouchPos(e);
+      if (e.isPrimary === false) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pointerActive = true;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
     }
+
     function onMove(e) {
-      if (touchActive) setTouchPos(e);
+      if (!pointerActive || e.isPrimary === false) return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
     }
+
     function onEnd() {
-      touchActive = false;
+      pointerActive = false;
     }
 
-    document.addEventListener("touchstart", onStart, { passive: true });
-    document.addEventListener("touchmove", onMove, { passive: true });
-    document.addEventListener("touchend", onEnd, { passive: true });
-    document.addEventListener("touchcancel", onEnd, { passive: true });
-
-    // دعم الماوس كمان عشان تقدر تجرب التأثير من الكمبيوتر
-    document.addEventListener("mousedown", onStart);
-    document.addEventListener("mousemove", onMove);
-    document.addEventListener("mouseup", onEnd);
+    // Pointer Events توحّد اللمس والقلم والماوس على الموبايل والكمبيوتر.
+    document.addEventListener("pointerdown", onStart, { passive: true });
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerup", onEnd, { passive: true });
+    document.addEventListener("pointercancel", onEnd, { passive: true });
+    window.addEventListener("blur", onEnd);
 
     function tick() {
       items.forEach((it) => {
-        const curX = it.bx + it.ox;
-        const curY = it.by + it.oy;
+        const currentX = it.bx + it.ox;
+        const currentY = it.by + it.oy;
+        const targetX = pointerActive ? pointerX : it.bx;
+        const targetY = pointerActive ? pointerY : it.by;
 
-        if (touchActive) {
-          const dx = touchX - curX;
-          const dy = touchY - curY;
-          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-          if (dist < RADIUS) {
-            const pull = (1 - dist / RADIUS) * ATTRACT;
-            it.vx += dx * pull;
-            it.vy += dy * pull;
-          }
-        } else {
-          it.vx += -it.ox * STIFFNESS;
-          it.vy += -it.oy * STIFFNESS;
-        }
+        // لا يوجد نطاق جذب: كل الستيكرز تتحرك مهما كان بعدها عن نقطة الضغط.
+        it.vx += (targetX - currentX) * STIFFNESS;
+        it.vy += (targetY - currentY) * STIFFNESS;
 
         it.vx *= DAMPING;
         it.vy *= DAMPING;
         it.ox += it.vx;
         it.oy += it.vy;
 
-        it.el.style.transform = `translate(${it.ox}px, ${it.oy}px)`;
+        it.el.style.transform = `translate3d(${it.ox}px, ${it.oy}px, 0)`;
       });
       requestAnimationFrame(tick);
     }
