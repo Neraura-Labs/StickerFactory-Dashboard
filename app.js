@@ -8,8 +8,6 @@
     reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط"
   };
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
-  const supabaseBase = String(cfg.SUPABASE_URL || "").replace(/\/$/, "");
-  const publishableKey = String(cfg.SUPABASE_PUBLISHABLE_KEY || "");
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -56,15 +54,17 @@
     sessionStorage.removeItem("sf_access");
     sessionStorage.removeItem("sf_refresh");
   }
-  async function signIn(email, password) {
-    if (!supabaseBase || !publishableKey || !apiBase) throw new Error("إعدادات الاتصال غير مكتملة. راجع ملف config.js.");
-    const response = await fetch(supabaseBase + "/auth/v1/token?grant_type=password", {
+  async function signIn(username, password) {
+    if (!apiBase) throw new Error("عنوان السيرفر غير مضبوط في config.js.");
+    const response = await fetch(apiBase + "/v1/auth/owner/login", {
       method: "POST",
-      headers: { "apikey": publishableKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.access_token) throw new Error(data.msg || data.message || "بيانات الدخول غير صحيحة.");
+    if (!response.ok || !data.access_token) {
+      throw new Error(data.detail || data.message || "اسم المستخدم أو كلمة المرور غير صحيحة.");
+    }
     state.accessToken = data.access_token;
     state.refreshToken = data.refresh_token || "";
     persistSession();
@@ -315,43 +315,21 @@
     showLogin();
   }
 
-  async function signInWithTelegram() {
-    if (!apiBase) throw new Error("عنوان السيرفر غير مضبوط في config.js.");
-    const webApp = window.Telegram && window.Telegram.WebApp;
-    const initData = webApp && webApp.initData;
-    if (!initData) {
-      throw new Error("افتح لوحة الإدارة من زر لوحة الإدارة داخل البوت على Telegram، وليس من المتصفح مباشرة.");
-    }
-    webApp.ready();
-    const response = await fetch(apiBase + "/v1/auth/telegram", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ init_data: initData })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.access_token) {
-      throw new Error(data.detail || data.message || "تعذر التحقق من حساب Telegram.");
-    }
-    state.accessToken = data.access_token;
-    state.refreshToken = data.refresh_token || "";
-    persistSession();
-    await verifyAdmin();
-  }
-
   $("login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector("button[type=submit]");
     button.disabled = true;
-    button.textContent = "جارٍ التحقق من Telegram…";
+    button.textContent = "جارٍ التحقق…";
     $("login-error").textContent = "";
     try {
-      await signInWithTelegram();
+      await signIn($("login-username").value.trim(), $("login-password").value);
     } catch (error) {
       clearSession();
       showLogin(error.message);
     } finally {
       button.disabled = false;
       button.textContent = "دخول";
+      $("login-password").value = "";
     }
   });
   $("main-nav").addEventListener("click", (event) => {
