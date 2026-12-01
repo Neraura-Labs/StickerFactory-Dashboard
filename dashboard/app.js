@@ -112,7 +112,6 @@
       button.classList.toggle("hidden", !allowed.includes(button.dataset.page) || (button.dataset.page === "payments" && !state.features.manual_topups));
     });
     $("dashboard").classList.remove("hidden");
-    $("role-chip").textContent = state.role.toUpperCase();
     const savedPage = sessionStorage.getItem("sf_admin_page") || "overview";
     await navigate(allowed.includes(savedPage) ? savedPage : "overview");
   }
