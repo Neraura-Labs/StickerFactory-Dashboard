@@ -219,3 +219,20 @@
     margin:0 !important;
   }
 }
+
+
+/* Show the sticker pattern on the login screen too */
+#login-screen.login-screen{
+  background-color:#eaf6fc !important;
+  background-image:
+    linear-gradient(rgba(235,247,253,.70),rgba(235,247,253,.70)),
+    url("./assets/sticker-pattern.svg") !important;
+  background-repeat:repeat !important;
+  background-size:auto,320px 280px !important;
+  background-position:center,top right !important;
+}
+#login-screen .login-card .tiny-note{
+  direction:ltr !important;
+  unicode-bidi:isolate !important;
+  text-align:center !important;
+}
