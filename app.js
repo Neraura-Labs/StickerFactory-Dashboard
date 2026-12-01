@@ -351,7 +351,7 @@
       showLogin(error.message);
     } finally {
       button.disabled = false;
-      button.textContent = "تسجيل الدخول عبر Telegram";
+      button.textContent = "دخول";
     }
   });
   $("main-nav").addEventListener("click", (event) => {
