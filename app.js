@@ -377,7 +377,7 @@
       const credits = Number(creditsText);
       if (!/^[a-z0-9_-]{2,40}$/.test(code) || title.trim().length < 2 ||
           !Number.isFinite(amount) || amount < 1 || amount > 100000 ||
-          !Number.isSafeInteger(credits) || credits < 1 || credits > 10000000) {
+          !Number.isSafeInteger(credits) || credits < 1 || credits > 1000000) {
         showToast("راجع كود الباقة والاسم والسعر وعدد الأرصدة.", true);
         return;
       }
