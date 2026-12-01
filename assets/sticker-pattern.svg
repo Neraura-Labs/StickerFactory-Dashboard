@@ -1,12 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="280" viewBox="0 0 320 280">
-<g stroke="#111A32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<g transform="translate(18 18) rotate(-12 28 28)"><path d="M28 3 35 20 54 22 40 35 44 54 28 44 12 54 16 35 2 22 21 20Z" fill="#fff" stroke="#229ED9"/><path d="m22 28 4 4m10-4-4 4m-7 8q7 6 14 0" fill="none"/></g>
-<g transform="translate(112 12) rotate(8 25 25)"><path d="M7 8q18-15 36 0v28q-18 18-36 0Z" fill="#dff4fc" stroke="#229ED9"/><circle cx="19" cy="23" r="2.5" fill="#111A32" stroke="none"/><circle cx="32" cy="23" r="2.5" fill="#111A32" stroke="none"/><path d="M19 31q7 7 14 0" fill="none"/></g>
-<g transform="translate(225 16) rotate(10 30 24)"><path d="M6 5h47q8 0 8 8v23q0 8-8 8H33L20 55V44H6q-8 0-8-8V13q0-8 8-8Z" fill="#fff" stroke="#111A32"/><path d="M13 20h34M13 29h24" stroke="#229ED9"/></g>
-<g transform="translate(42 116) rotate(12 25 25)"><path d="M25 3 47 13 52 36 25 54 0 36 5 13Z" fill="#e5f6fc" stroke="#229ED9"/><path d="M15 27q10-12 20 0M18 38q7 6 14 0" fill="none"/></g>
-<g transform="translate(145 103)"><path d="M27 4q25-9 39 13l-4 32-26 15-31-17-2-28Z" fill="#fff" stroke="#229ED9"/><circle cx="22" cy="31" r="3" fill="#111A32" stroke="none"/><circle cx="45" cy="31" r="3" fill="#111A32" stroke="none"/><path d="M23 43q11 9 22 0" fill="none"/></g>
-<g transform="translate(252 120) rotate(-9 22 22)"><path d="M22 2 29 16 45 18 33 29 36 45 22 37 8 45 11 29 0 18 16 16Z" fill="#dff4fc" stroke="#111A32"/></g>
-<g transform="translate(7 220) rotate(-8 30 22)"><path d="M6 7q23-17 47 0v27q-24 18-47 0Z" fill="#fff" stroke="#229ED9"/><path d="M17 20q6-7 12 0m7 0q6-7 12 0m-29 8q12 10 24 0" fill="none"/></g>
-<g transform="translate(115 213) rotate(9 25 25)"><path d="M25 2 31 18 49 19 35 31 39 49 25 40 11 49 15 31 1 19 19 18Z" fill="#fff" stroke="#229ED9"/></g>
-<g transform="translate(224 218)"><path d="M8 8q17-15 34 0v28q-17 15-34 0Z" fill="#e5f6fc" stroke="#111A32"/><circle cx="19" cy="22" r="2.5" fill="#111A32" stroke="none"/><circle cx="31" cy="22" r="2.5" fill="#111A32" stroke="none"/><path d="M18 30q7 7 14 0" fill="none"/></g>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+<defs>
+ <style>
+ .ink{stroke:#111A32;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+ .blue{fill:#159ee8}.navy{fill:#111A32}.white{fill:#fff}
+ .shine{stroke:#fff;stroke-width:7;stroke-linecap:round;fill:none}
+ </style>
+</defs>
+<rect width="900" height="900" fill="#f7fbff"/>
+<!-- top-left cool cat -->
+<g transform="translate(20 22) rotate(-9 120 115)">
+ <path class="white ink" d="M35 105 48 18 111 60Q147 44 183 61L245 20 254 111Q278 169 232 218Q178 269 99 236Q26 209 35 105Z"/>
+ <path class="navy" d="M54 111Q48 66 93 71Q124 73 132 112L126 144Q92 158 65 139Z"/>
+ <path class="navy" d="M137 111Q144 70 183 74Q222 80 219 119L207 145Q172 157 145 139Z"/>
+ <path class="ink" fill="none" d="m126 120 17 2m-28 37q22 17 43 0"/>
+ <path class="blue ink" d="M231 143q25-24 43 0l-6 47q-19 19-38 0l-7-22Z"/>
+ <path class="ink" fill="none" d="m242 164 11 11 15-21"/>
+ <path class="white" d="M66 36 82 29 95 55 69 59Z"/>
+ <path class="white" d="m204 38 20-9-4 30-23-3Z"/>
+</g>
+<!-- nice speech bubble -->
+<g transform="translate(325 34) rotate(-8 95 70)">
+ <path class="blue ink" d="M30 10h145q28 0 28 28v67q0 28-28 28H93l-39 39 5-39H30Q2 133 2 105V38Q2 10 30 10Z"/>
+ <text x="105" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="800" fill="#fff">Nice!</text>
+</g>
+<!-- telegram roundel -->
+<g transform="translate(650 16)">
+ <circle cx="100" cy="100" r="91" fill="#fff" stroke="#b9ddf5" stroke-width="9"/>
+ <circle cx="100" cy="100" r="78" class="blue"/>
+ <path fill="#fff" d="m48 96 105-42q12-5 8 10l-19 91q-3 13-14 6l-31-23-18 17q-6 5-8-5l-5-33-21-12q-13-8 3-9Z"/>
+ <path fill="#b9ddf5" d="m74 118 81-64-58 81-3 22Z"/>
+</g>
+<!-- happy cat upper right -->
+<g transform="translate(690 240) rotate(7 95 100)">
+ <path class="white ink" d="m24 87 4-73 59 43q39-17 75 0l57-43 4 77q22 88-48 129-63 38-119-5Q10 178 24 87Z"/>
+ <path class="ink" fill="none" d="M67 100q18-22 36 0m34 0q18-22 36 0"/>
+ <path class="navy" d="M112 119q-9 37 17 38 28-1 20-38-18 16-37 0Z"/>
+ <path fill="#f5a4aa" d="M60 133q15-10 29 0-13 17-29 0m96 0q15-10 29 0-13 17-29 0"/>
+ <path class="ink" fill="none" d="M104 167q22 17 45 0"/>
+</g>
+<!-- panda left -->
+<g transform="translate(-30 365)">
+ <circle cx="120" cy="112" r="108" class="white ink"/>
+ <circle cx="48" cy="34" r="43" class="navy ink"/><circle cx="194" cy="34" r="43" class="navy ink"/>
+ <ellipse cx="78" cy="100" rx="29" ry="43" class="navy" transform="rotate(25 78 100)"/>
+ <ellipse cx="164" cy="100" rx="29" ry="43" class="navy" transform="rotate(-25 164 100)"/>
+ <circle cx="86" cy="100" r="9" class="white"/><circle cx="156" cy="100" r="9" class="white"/>
+ <ellipse cx="120" cy="145" rx="19" ry="14" class="navy"/>
+ <path class="ink" fill="none" d="M120 158q-18 25-38 4m38-4q18 25 38 4"/>
+</g>
+<!-- OK speech -->
+<g transform="translate(660 460) rotate(8 105 65)">
+ <path class="navy ink" d="M27 8h153q25 0 25 25v62q0 25-25 25h-76l-39 34 5-34H27Q2 120 2 95V33Q2 8 27 8Z"/>
+ <text x="104" y="92" text-anchor="middle" font-family="Arial,sans-serif" font-size="62" font-weight="800" fill="#fff">OK</text>
+</g>
+<!-- heart cat bottom left -->
+<g transform="translate(8 665) rotate(-7 115 105)">
+ <path class="white ink" d="m26 87 4-70 61 43q38-17 76 0l58-43 5 75q19 88-49 130-63 38-119-4Q12 177 26 87Z"/>
+ <path class="ink" fill="none" d="M67 101q17-22 35 0m36 0q18-22 36 0"/>
+ <path class="blue ink" d="M115 153q-35-42-62-12-28 33 62 91 89-58 62-91-27-30-62 12Z"/>
+</g>
+<!-- cool bubble -->
+<g transform="translate(275 690) rotate(-10 90 58)">
+ <path class="navy ink" d="M26 5h143q25 0 25 25v52q0 25-25 25H96l-36 34 4-34H26Q2 107 2 82V30Q2 5 26 5Z"/>
+ <text x="96" y="75" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="800" fill="#fff">Cool!</text>
+</g>
+<!-- duck with sunglasses -->
+<g transform="translate(490 665) rotate(5 120 120)">
+ <path fill="#ffdc69" class="ink" d="M40 100q4-88 94-91 93 0 100 98 7 104-91 133-102 6-111-140Z"/>
+ <path fill="#ff9d16" class="ink" d="M102 123q-45-24-67 2 22 37 67 20 47 17 72-20-24-26-72-2Z"/>
+ <path class="navy ink" d="M48 59q38-30 75 0l-5 42q-37 18-70-1Zm94 0q38-30 75 0l-5 42q-37 18-70-1Z"/>
+ <path class="ink" fill="none" d="m119 72 25 0"/>
+</g>
+<!-- stars, hearts, tiny marks -->
+<g class="ink">
+ <path class="blue" d="m280 235 17 30 34 5-25 24 6 34-32-16-30 17 6-35-26-23 35-5Z"/>
+ <path class="navy" d="m585 250 13 24 27 4-20 19 5 27-25-13-24 14 5-28-20-18 27-4Z"/>
+ <path class="blue" d="m355 510 13 25 28 4-20 19 5 28-26-13-25 14 5-29-20-18 28-4Z"/>
+ <path class="navy" d="m830 670 13 24 27 4-20 19 5 27-25-13-24 14 5-28-20-19 27-4Z"/>
+ <path fill="#fff" d="M445 350q-25-29-49-6-23 28 49 77 72-49 49-77-24-23-49 6Z"/>
+ <path fill="#159ee8" d="M400 590q-20-24-40-5-19 22 40 62 59-40 40-62-20-19-40 5Z"/>
+ <path fill="none" d="m600 470 14-20m8 34 24-5m-29 24 15 17M320 610l-14-18m-7 35-22-3"/>
+</g>
+<!-- small Telegram stickers -->
+<g transform="translate(360 380) rotate(-12 48 48)">
+ <circle cx="48" cy="48" r="43" class="blue" stroke="#111A32" stroke-width="7"/>
+ <path fill="#fff" d="m19 47 58-23q7-3 5 6l-11 50q-2 7-8 3L46 70 35 80q-4 3-5-3l-3-18-12-7q-7-4 4-5Z"/>
+</g>
+<g transform="translate(790 700) rotate(8 43 43)">
+ <circle cx="43" cy="43" r="39" class="blue" stroke="#111A32" stroke-width="6"/>
+ <path fill="#fff" d="m17 42 52-21q6-2 4 6L63 72q-2 6-7 3L41 63 31 72q-3 3-4-3l-2-16-11-6q-6-4 3-5Z"/>
+</g>
+</svg>
