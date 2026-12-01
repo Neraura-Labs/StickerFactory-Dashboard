@@ -273,29 +273,36 @@
   $("content").addEventListener("click", async (event) => {
     const creditButton = event.target.closest("[data-credit-user]");
     if (creditButton) {
-      const amountText = window.prompt("أدخل مقدار الرصيد: رقم موجب للإضافة وسالب للخصم.");
-      if (amountText === null) return;
-      const amount = Number(amountText.trim());
-      if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 1000000) {
-        showToast("المبلغ لازم يكون رقمًا صحيحًا غير صفر وفي الحدود المسموحة.", true);
-        return;
+      const userId = creditButton.dataset.creditUser;
+      const pendingKey = "sf_credit_adjustment_" + userId;
+      let payload = null;
+      try { payload = JSON.parse(sessionStorage.getItem(pendingKey) || "null"); } catch (_) {}
+      if (payload) {
+        if (!window.confirm("في عملية تعديل رصيد سابقة لم يتم تأكيد نتيجتها. هل تريد إعادة إرسال نفس العملية بنفس رقم التتبع؟")) return;
+      } else {
+        const amountText = window.prompt("أدخل مقدار الرصيد: رقم موجب للإضافة وسالب للخصم.");
+        if (amountText === null) return;
+        const amount = Number(amountText.trim());
+        if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 1000000) {
+          showToast("المبلغ لازم يكون رقمًا صحيحًا غير صفر وفي الحدود المسموحة.", true);
+          return;
+        }
+        const description = window.prompt("اكتب سبب تعديل الرصيد:");
+        if (description === null || !description.trim()) return;
+        payload = { amount, description: description.trim(), idempotency_key: crypto.randomUUID() };
+        sessionStorage.setItem(pendingKey, JSON.stringify(payload));
       }
-      const description = window.prompt("اكتب سبب تعديل الرصيد:");
-      if (description === null || !description.trim()) return;
       creditButton.disabled = true;
       try {
-        const result = await api("/v1/admin/users/" + encodeURIComponent(creditButton.dataset.creditUser) + "/credits", {
+        const result = await api("/v1/admin/users/" + encodeURIComponent(userId) + "/credits", {
           method: "POST",
-          body: JSON.stringify({
-            amount,
-            description: description.trim(),
-            idempotency_key: crypto.randomUUID()
-          })
+          body: JSON.stringify(payload)
         });
+        sessionStorage.removeItem(pendingKey);
         showToast("تم تعديل الرصيد. الرصيد الجديد: " + Number(result.balance).toLocaleString("ar-EG"));
         await navigate("users");
       } catch (error) {
-        showToast(error.message, true);
+        showToast(error.message + " — احتفظنا برقم العملية لإعادة المحاولة بأمان.", true);
         creditButton.disabled = false;
       }
       return;
