@@ -71,10 +71,10 @@
     await verifyAdmin();
   }
   async function refreshSession() {
-    if (!state.refreshToken) return false;
-    const response = await fetch(supabaseBase + "/auth/v1/token?grant_type=refresh_token", {
+    if (!state.refreshToken || !apiBase) return false;
+    const response = await fetch(apiBase + "/v1/auth/refresh", {
       method: "POST",
-      headers: { "apikey": publishableKey, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: state.refreshToken })
     });
     const data = await response.json().catch(() => ({}));
@@ -315,21 +315,43 @@
     showLogin();
   }
 
+  async function signInWithTelegram() {
+    if (!apiBase) throw new Error("عنوان السيرفر غير مضبوط في config.js.");
+    const webApp = window.Telegram && window.Telegram.WebApp;
+    const initData = webApp && webApp.initData;
+    if (!initData) {
+      throw new Error("افتح لوحة الإدارة من زر لوحة الإدارة داخل البوت على Telegram، وليس من المتصفح مباشرة.");
+    }
+    webApp.ready();
+    const response = await fetch(apiBase + "/v1/auth/telegram", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ init_data: initData })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token) {
+      throw new Error(data.detail || data.message || "تعذر التحقق من حساب Telegram.");
+    }
+    state.accessToken = data.access_token;
+    state.refreshToken = data.refresh_token || "";
+    persistSession();
+    await verifyAdmin();
+  }
+
   $("login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector("button[type=submit]");
     button.disabled = true;
-    button.textContent = "جارٍ التحقق…";
+    button.textContent = "جارٍ التحقق من Telegram…";
     $("login-error").textContent = "";
     try {
-      const form = new FormData(event.currentTarget);
-      await signIn(String(form.get("email") || "").trim(), String(form.get("password") || ""));
+      await signInWithTelegram();
     } catch (error) {
       clearSession();
       showLogin(error.message);
     } finally {
       button.disabled = false;
-      button.textContent = "تسجيل الدخول";
+      button.textContent = "تسجيل الدخول عبر Telegram";
     }
   });
   $("main-nav").addEventListener("click", (event) => {
