@@ -139,7 +139,7 @@
     ]);
     const o = overview.overview || {};
     $("content").innerHTML =
-      '<div class="welcome-row"><div><h2>أهلًا بيك في مركز التحكم</h2><p>متابعة تشغيل StickerFactory وإدارة بيانات المنصة من مكان واحد.</p></div><span class="live-label"><i></i> بيانات مباشرة</span></div>' +
+      '<div class="welcome-row"><div><h2>أهلًا بيك في مركز التحكم</h2><p>متابعة تشغيل StickerFactory وإدارة بيانات المنصة من مكان واحد.</p></div><span class="live-label">بيانات مباشرة</span></div>' +
       '<div class="stats-grid">' +
       statCard("إجمالي المستخدمين", o.users, "الحسابات المسجلة", "♙") +
       statCard("الاستيكرات", o.stickers, "الأصول المحفوظة", "✦") +
