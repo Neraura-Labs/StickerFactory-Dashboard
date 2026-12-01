@@ -16,3 +16,44 @@
 .login-card input:focus{border-color:#229ED9;box-shadow:0 0 0 3px #229ED91a}
 .login-card .primary-button{background:#229ED9}
 .login-card .primary-button:hover{background:#168bc4}
+
+
+/* Login screen palette: navy + Telegram blue + white (login only) */
+#login-screen.login-screen{
+  background:linear-gradient(135deg,#e8f6fc 0%,#f5fbfe 48%,#d9eff9 100%) !important;
+}
+#login-screen .login-card{
+  background:#ffffff !important;
+  border:1px solid #b9e2f3 !important;
+  box-shadow:0 22px 60px rgba(17,26,50,.12) !important;
+}
+#login-screen .login-card .eyebrow{
+  color:#229ED9 !important;
+}
+#login-screen .login-card h1{
+  color:#111A32 !important;
+}
+#login-screen .login-card .muted,
+#login-screen .login-card>p:not(.eyebrow):not(.error-text){
+  color:#52627b !important;
+}
+#login-screen .login-card input{
+  border-color:#c9dce7 !important;
+  background:#fff !important;
+  color:#111A32 !important;
+}
+#login-screen .login-card input:focus{
+  border-color:#229ED9 !important;
+  box-shadow:0 0 0 3px rgba(34,158,217,.16) !important;
+}
+#login-screen .login-card .primary-button{
+  background:#229ED9 !important;
+  color:#fff !important;
+}
+#login-screen .login-card .primary-button:hover{
+  background:#168bc4 !important;
+}
+#login-screen .login-card .tiny-note{
+  border-top-color:#dcebf2 !important;
+  color:#52627b !important;
+}
