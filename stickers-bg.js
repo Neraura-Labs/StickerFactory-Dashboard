@@ -24,32 +24,29 @@
     () => bubble("OK", "#111A32"),
   ];
 
-  let blurLayer = null;
-  let stickerLayer = null;
-  let items = [];
-
-  function getLoginScreen() {
-    return document.getElementById("login-screen");
-  }
-
   function buildBackground() {
-    // طبقة 1: الخلفية القديمة مبلورة - مستقلة تمامًا عن login-screen وقواعده
-    blurLayer = document.createElement("div");
+    const loginScreen = document.getElementById("login-screen");
+    if (!loginScreen) return;
+
+    // الطبقة 1: الخلفية القديمة مبلورة
+    const blurLayer = document.createElement("div");
     blurLayer.id = "login-blur-bg";
-    document.body.appendChild(blurLayer);
 
-    // طبقة 2: الستيكرز المتحركة فوق الطبقة المبلورة
-    stickerLayer = document.createElement("div");
+    // الطبقة 2: الستيكرز المتحركة
+    const stickerLayer = document.createElement("div");
     stickerLayer.id = "sticker-bg-fixed";
-    document.body.appendChild(stickerLayer);
 
-    const count = 60;
+    const count = 55;
     for (let i = 0; i < count; i++) {
       const wrap = document.createElement("div");
       wrap.className = "sticker-item";
       wrap.innerHTML = STICKER_TYPES[Math.floor(Math.random() * STICKER_TYPES.length)]();
 
-      const scale = 0.7 + Math.random() * 0.9;
+      // موضع نسبي (%) بالنسبة للشاشة كلها، يتوزع تلقائيًا من غير أي حسابات JS إضافية
+      wrap.style.left = Math.random() * 100 + "%";
+      wrap.style.top = Math.random() * 100 + "%";
+
+      const scale = 0.6 + Math.random() * 0.7;
       wrap.style.setProperty("--s", scale);
 
       const floatDur = 4 + Math.random() * 5;
@@ -62,38 +59,11 @@
         `sticker-wiggle ${wiggleDur}s ease-in-out ${delay}s infinite`;
 
       stickerLayer.appendChild(wrap);
-      items.push({ el: wrap, rx: Math.random(), ry: Math.random() });
     }
 
-    positionAll();
-    window.addEventListener("resize", positionAll);
-    window.addEventListener("orientationchange", positionAll);
-
-    syncVisibility();
-    const loginScreen = getLoginScreen();
-    if (loginScreen) {
-      new MutationObserver(syncVisibility).observe(loginScreen, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
-    }
-  }
-
-  function positionAll() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    items.forEach(({ el, rx, ry }) => {
-      el.style.left = (rx * w) + "px";
-      el.style.top = (ry * h) + "px";
-    });
-  }
-
-  function syncVisibility() {
-    const loginScreen = getLoginScreen();
-    const hidden = !loginScreen || loginScreen.classList.contains("hidden");
-    const display = hidden ? "none" : "block";
-    if (blurLayer) blurLayer.style.display = display;
-    if (stickerLayer) stickerLayer.style.display = display;
+    // الترتيب مهم: البلور الأول، بعدين الستيكرز، بعدين الفورم يفضل زي ما هو
+    loginScreen.prepend(stickerLayer);
+    loginScreen.prepend(blurLayer);
   }
 
   document.addEventListener("DOMContentLoaded", buildBackground);
