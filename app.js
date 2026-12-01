@@ -309,11 +309,13 @@
     }
     const action = event.target.closest("[data-report-status]");
     if (action) {
+      const note = window.prompt("ملاحظة للمراجعة (اختياري):");
+      if (note === null) return;
       action.disabled = true;
       try {
         await api("/v1/admin/reports/" + encodeURIComponent(action.dataset.reportId), {
           method: "PATCH",
-          body: JSON.stringify({ status: action.dataset.reportStatus, note: null })
+          body: JSON.stringify({ status: action.dataset.reportStatus, note: note.trim() || null })
         });
         showToast("تم تحديث حالة البلاغ وتسجيل الإجراء.");
         await navigate("reports");
