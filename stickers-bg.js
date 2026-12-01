@@ -24,16 +24,16 @@
     () => bubble("OK", "#111A32"),
   ];
 
+  let stickerLayer = null;
+
   function buildBackground() {
     const loginScreen = document.getElementById("login-screen");
     if (!loginScreen) return;
 
-    // الطبقة 1: الخلفية القديمة مبلورة
     const blurLayer = document.createElement("div");
     blurLayer.id = "login-blur-bg";
 
-    // الطبقة 2: الستيكرز المتحركة
-    const stickerLayer = document.createElement("div");
+    stickerLayer = document.createElement("div");
     stickerLayer.id = "sticker-bg-fixed";
 
     const count = 55;
@@ -42,7 +42,6 @@
       wrap.className = "sticker-item";
       wrap.innerHTML = STICKER_TYPES[Math.floor(Math.random() * STICKER_TYPES.length)]();
 
-      // موضع نسبي (%) بالنسبة للشاشة كلها، يتوزع تلقائيًا من غير أي حسابات JS إضافية
       wrap.style.left = Math.random() * 100 + "%";
       wrap.style.top = Math.random() * 100 + "%";
 
@@ -61,9 +60,75 @@
       stickerLayer.appendChild(wrap);
     }
 
-    // الترتيب مهم: البلور الأول، بعدين الستيكرز، بعدين الفورم يفضل زي ما هو
     loginScreen.prepend(stickerLayer);
     loginScreen.prepend(blurLayer);
+
+    initMotionParallax();
+  }
+
+  // ===== حركة الستيكرز مع حركة الموبايل (ترجع لمكانها لو ثبت) =====
+  function initMotionParallax() {
+    let offsetX = 0, offsetY = 0;
+    let velX = 0, velY = 0;
+
+    const STIFFNESS = 0.06;   // قوة الرجوع للمنتصف (الزنبرك)
+    const DAMPING = 0.88;     // تخميد الحركة (كل ما قل الرقم كل ما رجعت أسرع)
+    const SENSITIVITY = 0.9;  // حساسية الاستجابة لحركة الموبايل
+    const MAX_OFFSET = 28;    // أقصى مسافة تتحرك فيها الستيكرز (بالبكسل)
+
+    function onMotion(event) {
+      const acc = event.accelerationIncludingGravity || event.acceleration;
+      if (!acc) return;
+      const ax = acc.x || 0;
+      const ay = acc.y || 0;
+      velX += ax * SENSITIVITY;
+      velY += -ay * SENSITIVITY;
+    }
+
+    function tick() {
+      // قوة زنبرك تسحب العناصر للمنتصف (offset = 0)
+      velX += -offsetX * STIFFNESS;
+      velY += -offsetY * STIFFNESS;
+      velX *= DAMPING;
+      velY *= DAMPING;
+      offsetX += velX;
+      offsetY += velY;
+
+      offsetX = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, offsetX));
+      offsetY = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, offsetY));
+
+      if (stickerLayer) {
+        stickerLayer.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function enableMotion() {
+      window.addEventListener("devicemotion", onMotion);
+      requestAnimationFrame(tick);
+    }
+
+    // iOS 13+ بيحتاج إذن صريح من المستخدم (لازم يتم بعد لمسة/ضغطة)
+    const needsPermission =
+      typeof DeviceMotionEvent !== "undefined" &&
+      typeof DeviceMotionEvent.requestPermission === "function";
+
+    if (needsPermission) {
+      const requestOnce = () => {
+        DeviceMotionEvent.requestPermission()
+          .then((state) => {
+            if (state === "granted") enableMotion();
+          })
+          .catch(() => {});
+        document.removeEventListener("touchstart", requestOnce);
+        document.removeEventListener("click", requestOnce);
+      };
+      document.addEventListener("touchstart", requestOnce, { once: true });
+      document.addEventListener("click", requestOnce, { once: true });
+    } else {
+      // أندرويد ومعظم المتصفحات التانية مش محتاجة إذن
+      enableMotion();
+    }
   }
 
   document.addEventListener("DOMContentLoaded", buildBackground);
