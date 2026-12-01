@@ -248,7 +248,7 @@
       '<div class="action-buttons"><button data-topup-review="' + escapeHtml(item.id) + '" data-topup-decision="approve">تأكيد الاستلام</button><button data-topup-review="' + escapeHtml(item.id) + '" data-topup-decision="reject">رفض</button></div>'
     ]);
     $("content").innerHTML =
-      '<section class="panel"><div class="panel-heading"><div><h2>طلبات التحويل المعلقة</h2><p>راجع وصول المبلغ في حساب الاستقبال قبل اعتماد أي طلب. صورة الإيصال وحدها ليست إثباتًا كافيًا.</p></div></div>' +
+      '<section class="panel"><div class="panel-heading"><div><h2>طلبات التحويل المعلقة</h2><p>المستخدم يرسل الإيصال مباشرة للدعم في تيليجرام، ولا يتم حفظه في StickerFactory. راجع وصول المبلغ في حساب الاستقبال قبل اعتماد أي طلب.</p></div></div>' +
       table(["رقم الطلب", "المستخدم", "المبلغ", "الرصيد المضاف", "طريقة الدفع", "كود الطلب", "رقم العملية", "وقت الإرسال", "القرار"], requestRows, "لا توجد تحويلات بانتظار المراجعة.") +
       '</section><section class="panel" style="margin-top:16px"><div class="panel-heading"><div><h2>باقات شحن الرصيد</h2><p>كل باقة تحدد المبلغ بالجنيه وعدد الأرصدة المضافة؛ لا توجد معادلة تلقائية بين الجنيه والرصيد.</p></div><button class="secondary-button" data-new-topup-package>إضافة باقة</button></div>' +
       table(["الباقة", "السعر", "الأرصدة", "إجراء"], packageRows, "لا توجد باقات نشطة. أضف باقة لتفعيل استقبال طلبات الشحن.") +
