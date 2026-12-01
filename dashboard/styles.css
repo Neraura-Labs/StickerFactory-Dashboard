@@ -426,3 +426,73 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
   border:1px solid rgba(255,255,255,.5) !important;
   box-shadow:0 20px 60px rgba(17,26,50,.15) !important;
 }
+
+
+/* Sidebar drawer: opens from the menu button and closes on outside click */
+#dashboard .sidebar{
+  position:fixed !important;
+  top:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  left:auto !important;
+  width:min(290px,86vw) !important;
+  transform:translateX(105%);
+  transition:transform .28s ease, visibility .28s ease;
+  visibility:hidden;
+  z-index:1002 !important;
+  overflow-y:auto;
+  box-shadow:-16px 0 40px rgba(17,26,50,.18);
+}
+#dashboard.sidebar-open .sidebar{
+  transform:translateX(0);
+  visibility:visible;
+}
+#dashboard .sidebar-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:1001;
+  background:rgba(10,18,36,.42);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .25s ease, visibility .25s ease;
+}
+#dashboard.sidebar-open .sidebar-backdrop{
+  opacity:1;
+  visibility:visible;
+}
+#dashboard .main-area{
+  margin-right:0 !important;
+  margin-left:0 !important;
+  width:100% !important;
+}
+#dashboard .topbar-actions{gap:10px}
+#dashboard .sidebar-toggle{
+  display:inline-grid;
+  place-items:center;
+  font-size:20px;
+  line-height:1;
+  background:#fff;
+  color:#111A32;
+}
+body.sidebar-drawer-open{overflow:hidden}
+@media(max-width:760px){
+  #dashboard .sidebar{width:min(290px,86vw) !important;padding:20px 15px !important}
+  #dashboard .sidebar-brand{justify-content:center !important}
+  #dashboard .sidebar-brand strong,
+  #dashboard .sidebar-brand small{display:block !important}
+  #dashboard .nav-link,
+  #dashboard .nav-link:not(.active),
+  #dashboard .nav-link.active{
+    justify-content:flex-start !important;
+    text-align:right !important;
+    font-size:13px !important;
+    padding:13px 14px !important;
+  }
+  #dashboard .nav-link span{font-size:17px !important}
+  #dashboard .secure-note{justify-content:flex-start !important;font-size:11px !important}
+  #dashboard .logout-button{font-size:12px !important;text-align:right !important}
+  #dashboard .logout-button:after{content:none !important}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sidebar,#dashboard .sidebar-backdrop{transition:none !important}
+}
