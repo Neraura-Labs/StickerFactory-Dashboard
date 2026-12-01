@@ -399,7 +399,7 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
    ستايل الكارت الزجاجي (Glassmorphism) - آخر تعديل
    ================================================================ */
 #login-screen .login-card{
-  background:rgba(255,255,255,.72) !important;
+  background:rgba(255,255,255,.45) !important;
   backdrop-filter:blur(18px) saturate(160%) !important;
   -webkit-backdrop-filter:blur(18px) saturate(160%) !important;
   border:1px solid rgba(255,255,255,.6) !important;
