@@ -1,0 +1,32 @@
+name: Dashboard checks
+on:
+  push:
+    paths:
+      - "**.html"
+      - "**.js"
+      - "**.css"
+      - ".github/workflows/dashboard-checks.yml"
+  pull_request:
+    paths:
+      - "**.html"
+      - "**.js"
+      - "**.css"
+      - ".github/workflows/dashboard-checks.yml"
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: node --check app.js
+      - name: Ensure browser config contains no privileged keys
+        run: |
+          if grep -Eiq 'SUPABASE_SECRET_KEY|service_role|TELEGRAM_BOT_TOKEN|GEMINI_API_KEY|CLOUDFLARE_API_TOKEN' config.js; then
+            echo "Privileged secret name found in browser configuration"
+            exit 1
+          fi
+      - name: Validate HTML parser
+        run: python -c "from html.parser import HTMLParser; HTMLParser().feed(open('index.html', encoding='utf-8').read())"
