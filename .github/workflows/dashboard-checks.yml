@@ -1,17 +1,7 @@
 name: Dashboard checks
 on:
   push:
-    paths:
-      - "**.html"
-      - "**.js"
-      - "**.css"
-      - ".github/workflows/dashboard-checks.yml"
   pull_request:
-    paths:
-      - "**.html"
-      - "**.js"
-      - "**.css"
-      - ".github/workflows/dashboard-checks.yml"
 jobs:
   static-checks:
     runs-on: ubuntu-latest
