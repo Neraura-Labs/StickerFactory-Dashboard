@@ -271,3 +271,17 @@
    max-width:58% !important;
  }
 }
+
+
+/* Use the exact user-uploaded Sticker Hub artwork */
+#login-screen.login-screen{
+  background-image:url("./assets/sticker-hub-background.png.png") !important;
+  background-size:cover !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+}
+#login-screen .brand-logo-login,
+.sidebar-brand .brand-logo-sidebar{
+  content:url("./assets/sticker-hub-logo.png.png") !important;
+  object-fit:contain !important;
+}
