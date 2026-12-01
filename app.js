@@ -106,6 +106,16 @@
   async function verifyAdmin() {
     const data = await api("/v1/admin/me");
     state.role = data.role || "admin";
+    const rolePages = {
+      owner: ["overview", "users", "generations", "reports", "plans", "providers", "audit"],
+      admin: ["overview", "users", "generations", "reports", "plans", "providers", "audit"],
+      support: ["overview", "users", "generations"],
+      moderator: ["overview", "reports"]
+    };
+    const allowed = rolePages[state.role] || [];
+    document.querySelectorAll(".nav-link").forEach(button => {
+      button.classList.toggle("hidden", !allowed.includes(button.dataset.page));
+    });
     showDashboard();
     await navigate("overview");
   }
