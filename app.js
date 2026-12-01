@@ -185,7 +185,8 @@
         '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
         '<code>' + escapeHtml(String(x.reporter_id).slice(0, 8)) + '</code>',
         '<code>' + escapeHtml(String(x.sticker_id).slice(0, 8)) + '</code>',
-        escapeHtml(x.reason), escapeHtml(x.details || "—"), status(x.status), date(x.created_at)
+        escapeHtml(x.reason), escapeHtml(x.details || "—"), status(x.status), date(x.created_at),
+        '<div class="action-buttons"><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="reviewing">مراجعة</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="resolved">حل</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="dismissed">رفض</button></div>'
       ])) + '</section>';
   }
   async function renderPlans() {
@@ -267,7 +268,23 @@
     const button = event.target.closest("[data-page]");
     if (button) navigate(button.dataset.page);
   });
-  $("content").addEventListener("click", (event) => {
+  $("content").addEventListener("click", async (event) => {
+    const action = event.target.closest("[data-report-status]");
+    if (action) {
+      action.disabled = true;
+      try {
+        await api("/v1/admin/reports/" + encodeURIComponent(action.dataset.reportId), {
+          method: "PATCH",
+          body: JSON.stringify({ status: action.dataset.reportStatus, note: null })
+        });
+        showToast("تم تحديث حالة البلاغ وتسجيل الإجراء.");
+        await navigate("reports");
+      } catch (error) {
+        showToast(error.message, true);
+        action.disabled = false;
+      }
+      return;
+    }
     const button = event.target.closest("[data-go]");
     if (button) navigate(button.dataset.go);
   });
