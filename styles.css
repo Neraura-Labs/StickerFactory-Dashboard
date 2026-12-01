@@ -342,6 +342,7 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
   overflow:hidden;
   z-index:1;
   pointer-events:none;
+  will-change:transform;
 }
 
 .sticker-item{
