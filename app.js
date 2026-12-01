@@ -5,7 +5,7 @@
   const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false };
   const titles = {
     overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
-    reports: "البلاغات", plans: "الباقات", providers: "مزودو التوليد", audit: "سجل النشاط"
+    reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", providers: "مزودو التوليد", audit: "سجل النشاط"
   };
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
   const supabaseBase = String(cfg.SUPABASE_URL || "").replace(/\/$/, "");
@@ -109,10 +109,10 @@
     state.userId = data.user?.id || "";
     state.features = data.features || {};
     const rolePages = {
-      owner: ["overview", "users", "generations", "reports", "plans", "providers", "audit"],
-      admin: ["overview", "users", "generations", "reports", "plans", "providers", "audit"],
+      owner: ["overview", "users", "generations", "reports", "publications", "plans", "providers", "audit"],
+      admin: ["overview", "users", "generations", "reports", "publications", "plans", "providers", "audit"],
       support: ["overview", "users", "generations"],
-      moderator: ["overview", "reports"]
+      moderator: ["overview", "reports", "publications"]
     };
     const allowed = rolePages[state.role] || [];
     document.querySelectorAll(".nav-link").forEach(button => {
@@ -184,6 +184,18 @@
         escapeHtml(x.progress) + "%", Number(x.charged_credits || 0).toLocaleString("ar-EG"), date(x.created_at)
       ])) + '</section>';
   }
+  async function renderPublications() {
+    const data = await api("/v1/admin/publications?limit=75");
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>طلبات نشر الاستيكرات</h2><p>الاستيكرات التي طلب أصحابها إضافتها للمكتبة العامة. الموافقة أو الرفض يُسجّل في سجل التدقيق.</p></div></div>' +
+      table(["الاستيكر", "المالك", "العنوان", "النوع", "تاريخ الطلب", "الإجراء"], (data.items || []).map(x => [
+        '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
+        '<code>' + escapeHtml(String(x.owner_id).slice(0, 8)) + '</code>',
+        escapeHtml(x.title || "بدون عنوان"),
+        escapeHtml(x.generation_type || "—"),
+        date(x.created_at),
+        state.features.publication_review ? '<div class="action-buttons"><button data-publication-id="' + escapeHtml(x.id) + '" data-publication-decision="approve">موافقة</button><button data-publication-id="' + escapeHtml(x.id) + '" data-publication-decision="reject">رفض</button></div>' : '<span class="muted">قرارات النشر غير مفعلة حتى نشر RPC قاعدة البيانات</span>'
+      ])) + '</section>';
+  }
   async function renderReports() {
     const data = await api("/v1/admin/reports?status=open%2Creviewing&limit=75");
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>بلاغات المجتمع</h2><p>البلاغات المفتوحة وقيد المراجعة، مع تسجيل كل قرار إداري.</p></div></div>' +
@@ -237,7 +249,7 @@
     try {
       const renderers = {
         overview: renderOverview, users: renderUsers, generations: renderGenerations,
-        reports: renderReports, plans: renderPlans, providers: renderProviders, audit: renderAudit
+        reports: renderReports, publications: renderPublications, plans: renderPlans, providers: renderProviders, audit: renderAudit
       };
       await renderers[page]();
     } catch (error) {
@@ -416,6 +428,26 @@
       } catch (error) {
         showToast(error.message, true);
         action.disabled = false;
+      }
+      return;
+    }
+    const publication = event.target.closest("[data-publication-decision]");
+    if (publication) {
+      const decision = publication.dataset.publicationDecision;
+      const note = window.prompt(decision === "approve" ? "ملاحظة الموافقة (اختياري):" : "سبب الرفض:");
+      if (note === null || (decision === "reject" && !note.trim())) return;
+      if (!window.confirm(decision === "approve" ? "تأكيد نشر الاستيكر في المكتبة العامة؟" : "تأكيد رفض طلب النشر؟")) return;
+      publication.disabled = true;
+      try {
+        await api("/v1/admin/publications/" + encodeURIComponent(publication.dataset.publicationId), {
+          method: "PATCH",
+          body: JSON.stringify({ decision, note: note.trim() || null })
+        });
+        showToast(decision === "approve" ? "تم نشر الاستيكر وتسجيل القرار." : "تم رفض طلب النشر وتسجيل القرار.");
+        await navigate("publications");
+      } catch (error) {
+        showToast(error.message, true);
+        publication.disabled = false;
       }
       return;
     }
