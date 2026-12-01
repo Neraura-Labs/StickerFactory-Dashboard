@@ -30,3 +30,8 @@ All data is loaded from the role-protected `/v1/admin/*` backend endpoints. The 
 ## Current scope
 
 This first dashboard delivery is read-only. It intentionally does not expose credit adjustments, moderation decisions, provider activation, or plan edits until their server-side validation, audit logging, and role matrix are implemented and tested.
+
+
+## Public sticker moderation
+
+The dashboard includes a **مراجعة النشر** queue for owner, admin, and moderator roles. It lists assets awaiting publication and exposes approve/reject actions only when the backend reports `publication_review=true`. Decisions require confirmation and a note, and are recorded by the backend's transactional moderation RPC. The queue can be inspected while the action gate remains disabled.
