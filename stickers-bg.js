@@ -28,7 +28,7 @@
     const container = document.getElementById("sticker-bg");
     if (!container) return;
 
-    const count = 34;
+    const count = 60;
     for (let i = 0; i < count; i++) {
       const wrap = document.createElement("div");
       wrap.className = "sticker-item";
