@@ -329,3 +329,17 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
     will-change:auto !important;
   }
 }
+
+
+/* Match the login action button to the Sticker Hub navy wordmark */
+#login-screen .login-card .primary-button{
+  background:#111A32 !important;
+  color:#FFFFFF !important;
+}
+#login-screen .login-card .primary-button:hover{
+  background:#1b2b4d !important;
+}
+#login-screen .login-card .primary-button:focus-visible{
+  outline:3px solid rgba(17,26,50,.22) !important;
+  outline-offset:3px !important;
+}
