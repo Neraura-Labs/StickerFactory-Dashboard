@@ -9,8 +9,9 @@ A lightweight, responsive Arabic RTL administration console for StickerFactory. 
    - `SUPABASE_PUBLISHABLE_KEY`
    - `API_BASE_URL` (the deployed StickerFactory backend origin)
 2. Publish the repository with GitHub Pages or any static hosting provider.
-3. Create admin users through the controlled Supabase Auth process and grant the appropriate row in `public.admin_roles`.
-4. Sign in with the admin user's email and password.
+3. Set the backend `CORS_ALLOWED_ORIGINS` to the exact dashboard origin (for GitHub Pages, for example `https://neraura-labs.github.io`). Do not use a wildcard origin.
+4. Create admin users through the controlled Supabase Auth process and grant the appropriate row in `public.admin_roles`.
+5. Sign in with the admin user's email and password.
 
 Never place `SUPABASE_SECRET_KEY`, a service-role key, Telegram bot token, or provider API key in this repository or browser configuration.
 
