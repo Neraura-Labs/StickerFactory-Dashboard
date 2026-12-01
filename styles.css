@@ -21,11 +21,6 @@
 
 
 /* Login screen palette: navy + Telegram blue + white (login only) */
-#login-screen .login-card{
-  background:#ffffff !important;
-  border:1px solid #b9e2f3 !important;
-  box-shadow:0 22px 60px rgba(17,26,50,.12) !important;
-}
 #login-screen .login-card .eyebrow{
   color:#229ED9 !important;
 }
@@ -223,9 +218,7 @@
 #login-screen .login-card{
   width:min(100%,520px) !important;
   padding:34px 32px !important;
-  border:2px solid #d5eafa !important;
   border-radius:30px !important;
-  box-shadow:0 18px 48px rgba(17,26,50,.18) !important;
 }
 #login-screen .brand-logo-login{
   width: min(100%, 205px) !important;
@@ -400,4 +393,15 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
 
 @media(prefers-reduced-motion:reduce){
   .sticker-item{ animation:none !important; }
+}
+
+/* ================================================================
+   ستايل الكارت الزجاجي (Glassmorphism) - آخر تعديل
+   ================================================================ */
+#login-screen .login-card{
+  background:rgba(255,255,255,.72) !important;
+  backdrop-filter:blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%) !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 20px 60px rgba(17,26,50,.15) !important;
 }
