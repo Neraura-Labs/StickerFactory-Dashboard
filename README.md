@@ -35,3 +35,14 @@ The dashboard includes controlled management actions for account status, credit 
 ## Public sticker moderation
 
 The dashboard includes a **مراجعة النشر** queue for owner, admin, and moderator roles. It lists assets awaiting publication and exposes approve/reject actions only when the backend reports `publication_review=true`. Decisions require confirmation and a note, and are recorded by the backend's transactional moderation RPC. The queue can be inspected while the action gate remains disabled.
+
+
+## Expired generation recovery
+
+The generation screen can expose three audited recovery actions when the backend advertises `generation_reconciliation=true` to an owner/admin:
+
+- Finalize an already committed result and settle the recorded provider usage.
+- Refund and fail only when there is no committed asset or provider usage and the operator confirms the provider attempt has stopped.
+- Requeue while preserving the reservation only when no committed asset/provider usage exists and the operator confirms the old attempt has stopped.
+
+The dashboard creates and retains an idempotency key for retry after an uncertain network result. The backend and database remain authoritative: they verify the role, expired lease, billing state, provider-usage rows, and action safety. The dashboard never bypasses those checks. Keep the feature hidden until the reconciliation migration is applied and verified on the target Supabase project.
