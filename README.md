@@ -1,14 +1,31 @@
 # StickerFactory Dashboard
 
-Public repository for the Sticker Factory administration interface.
+A lightweight, responsive Arabic RTL administration console for StickerFactory. The dashboard is a static frontend; it has no server-side secret storage and no build step.
 
-The dashboard is a client application only. It must call the trusted StickerFactory backend for administrative operations; it must never contain Supabase secret/service-role keys, Telegram bot tokens, or AI provider credentials.
+## Setup
 
-## Security model
+1. Configure `config.js` with:
+   - `SUPABASE_URL`
+   - `SUPABASE_PUBLISHABLE_KEY`
+   - `API_BASE_URL` (the deployed StickerFactory backend origin)
+2. Publish the repository with GitHub Pages or any static hosting provider.
+3. Create admin users through the controlled Supabase Auth process and grant the appropriate row in `public.admin_roles`.
+4. Sign in with the admin user's email and password.
 
-- Admin authorization is enforced by the backend and the private `admin_roles` table.
-- Never trust client-side role flags or user-editable profile metadata for authorization.
-- Public browser configuration may contain only the Supabase project URL and publishable key when direct client access is intentionally enabled.
-- Billing, credits, provider settings, moderation decisions, and audit logging are performed server-side.
+Never place `SUPABASE_SECRET_KEY`, a service-role key, Telegram bot token, or provider API key in this repository or browser configuration.
 
-The visual framework and deployment target will be selected before the dashboard implementation begins.
+## Included screens
+
+- Overview metrics and latest generation/report activity.
+- Users and their credit balances.
+- Generation jobs and execution status.
+- Open community reports.
+- Subscription plans.
+- Provider configuration with sensitive-looking keys redacted by the backend.
+- Administrative audit log.
+
+All data is loaded from the role-protected `/v1/admin/*` backend endpoints. The frontend does not query privileged Supabase tables directly. Access is verified by the backend on every admin API request using the protected `admin_roles` table.
+
+## Current scope
+
+This first dashboard delivery is read-only. It intentionally does not expose credit adjustments, moderation decisions, provider activation, or plan edits until their server-side validation, audit logging, and role matrix are implemented and tested.
