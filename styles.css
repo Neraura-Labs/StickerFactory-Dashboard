@@ -21,9 +21,6 @@
 
 
 /* Login screen palette: navy + Telegram blue + white (login only) */
-#login-screen.login-screen{
-  background:linear-gradient(135deg,#e8f6fc 0%,#f5fbfe 48%,#d9eff9 100%) !important;
-}
 #login-screen .login-card{
   background:#ffffff !important;
   border:1px solid #b9e2f3 !important;
@@ -223,15 +220,6 @@
 }
 
 
-
-/* Full-colour illustrated sticker collage behind the login card */
-#login-screen.login-screen{
-  background-color:#f7fbff !important;
-  background-image:url("./assets/sticker-pattern.svg") !important;
-  background-repeat:repeat !important;
-  background-size:760px 760px !important;
-  background-position:center center !important;
-}
 #login-screen .login-card{
   width:min(100%,520px) !important;
   padding:34px 32px !important;
@@ -259,10 +247,6 @@
   padding-top:12px !important;
 }
 @media(max-width:760px){
- #login-screen.login-screen{
-   background-size:680px 680px !important;
-   background-position:center center !important;
- }
  #login-screen .login-card{
    width:min(100%,420px) !important;
    padding:27px 23px !important;
@@ -276,12 +260,6 @@
 
 
 /* Use the exact user-uploaded Sticker Hub artwork */
-#login-screen.login-screen{
-  background-image:url("./assets/sticker-hub-background.png.png") !important;
-  background-size:cover !important;
-  background-position:center center !important;
-  background-repeat:no-repeat !important;
-}
 #login-screen .brand-logo-login,
 .sidebar-brand .brand-logo-sidebar{
   content:url("./assets/sticker-hub-logo.png.png") !important;
@@ -312,21 +290,9 @@
 html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-serif !important}
 
 
-/* Subtle floating motion for the original login sticker artwork */
-@keyframes sticker-hub-background-drift{
-  0%{background-position:47% 48%}
-  50%{background-position:53% 51%}
-  100%{background-position:48% 53%}
-}
-#login-screen.login-screen{
-  animation:sticker-hub-background-drift 34s ease-in-out infinite alternate !important;
-  will-change:background-position;
-}
 @media(prefers-reduced-motion:reduce){
   #login-screen.login-screen{
-    animation:none !important;
     background-position:center center !important;
-    will-change:auto !important;
   }
 }
 
@@ -359,7 +325,7 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
 }
 
 /* ================================================================
-   الستيكرز المتحركة بدل الخلفية الثابتة (آخر تعديل - يلغي القواعد اللي فوق)
+   الستيكرز المتحركة + بلور الخلفية القديمة (آخر تعديل)
    ================================================================ */
 #login-screen.login-screen{
   background-image:none !important;
@@ -369,11 +335,25 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
   overflow:hidden !important;
 }
 
+/* الخلفية القديمة (الصورة الملزقة) في طبقة منفصلة مبلورة */
+#login-screen.login-screen::before{
+  content:"";
+  position:absolute;
+  inset:-20px;
+  background-image:url("./assets/sticker-hub-background.png.png");
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+  filter:blur(10px) brightness(0.9);
+  z-index:0;
+  pointer-events:none;
+}
+
 #sticker-bg{
   position:absolute;
   inset:0;
   overflow:hidden;
-  z-index:0;
+  z-index:1;
   pointer-events:none;
 }
 
@@ -418,331 +398,11 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
   75%{ rotate:-7deg; }
 }
 
-#login-screen .login-card{ position:relative !important; z-index:1 !important; }
+#login-screen .login-card{
+  position:relative !important;
+  z-index:2 !important;
+}
 
 @media(prefers-reduced-motion:reduce){
   .sticker-item{ animation:none !important; }
-}#111A32 !important;
-}
-#login-screen .login-card .muted,
-#login-screen .login-card>p:not(.eyebrow):not(.error-text){
-  color:#52627b !important;
-}
-#login-screen .login-card input{
-  border-color:#c9dce7 !important;
-  background:#fff !important;
-  color:#111A32 !important;
-}
-#login-screen .login-card input:focus{
-  border-color:#229ED9 !important;
-  box-shadow:0 0 0 3px rgba(34,158,217,.16) !important;
-}
-#login-screen .login-card .primary-button{
-  background:#229ED9 !important;
-  color:#fff !important;
-}
-#login-screen .login-card .primary-button:hover{
-  background:#168bc4 !important;
-}
-/* Keep the login logo on the visual left side of the card */
-#login-screen .brand-logo-login{
-  margin-left:0 !important;
-  margin-right:auto !important;
-}
-#login-screen .login-card .tiny-note{
-  border-top-color:#dcebf2 !important;
-  color:#52627b !important;
-}
-
-
-/* Center the Powered By footer inside the login card */
-#login-screen .login-card .tiny-note{
-  text-align:center !important;
-  width:100%;
-  margin-left:auto !important;
-  margin-right:auto !important;
-}
-
-
-/* Sticker Hub dashboard visual refresh: Telegram blue + sticker collage */
-:root{
-  --purple:#229ED9;
-  --pending:#229ED9;
-  --bg:#f4faff;
-}
-#dashboard .main-area{
-  background-color:#f4faff;
-  background-image:url("./assets/sticker-pattern.svg");
-  background-repeat:repeat;
-  background-size:360px 300px;
-}
-#dashboard .topbar{
-  background:rgba(255,255,255,.96);
-  border-bottom-color:#dcecf5;
-}
-#dashboard .content-area{background:transparent}
-#dashboard .role-chip,
-#dashboard .count-chip{
-  background:#e4f5fc;
-  color:#168bc4;
-}
-#dashboard .nav-link.active{
-  box-shadow:inset -3px 0 0 #229ED9;
-  background:rgba(34,158,217,.19);
-}
-#dashboard .stat-top b{
-  background:#e5f5fc;
-  color:#229ED9;
-}
-#dashboard .text-button,
-#dashboard .action-buttons button:hover{
-  color:#168bc4;
-}
-#dashboard .action-buttons button:hover{border-color:#229ED9}
-#dashboard .secondary-button,
-#dashboard .credit-action{
-  background:#e7f6fc;
-  border-color:#c5e8f6;
-  color:#168bc4;
-}
-#dashboard .credit-action:hover,
-#dashboard .secondary-button:hover{background:#d8f0fa}
-#dashboard .status.pending{
-  background:#e7f6fc;
-  color:#168bc4;
-}
-#dashboard .panel,
-#dashboard .stat-card{
-  border-color:#e0edf4;
-  box-shadow:0 5px 18px rgba(17,26,50,.035);
-}
-#dashboard .icon-button:focus-visible,
-#dashboard button:focus-visible{
-  outline:3px solid rgba(34,158,217,.25);
-  outline-offset:2px;
-}
-
-
-/* Stronger Sticker Hub dashboard identity */
-#dashboard .main-area{
-  background:#f2f9fd !important;
-}
-#dashboard .content-area{
-  background-color:rgba(242,249,253,.72) !important;
-  background-image:url("./assets/sticker-pattern.svg") !important;
-  background-repeat:repeat !important;
-  background-size:320px 280px !important;
-  background-position:top right !important;
-}
-#dashboard .topbar{
-  background:#ffffff !important;
-  border-bottom:1px solid #d9edf6 !important;
-}
-#dashboard .role-chip,
-#dashboard .count-chip,
-#dashboard .stat-top b{
-  background:#e2f4fc !important;
-  color:#168bc4 !important;
-}
-#dashboard .nav-link.active{
-  background:rgba(34,158,217,.22) !important;
-  box-shadow:inset -3px 0 0 #229ED9 !important;
-}
-#dashboard .text-button,
-#dashboard .action-buttons button:hover{
-  color:#168bc4 !important;
-}
-#dashboard .action-buttons button:hover{border-color:#229ED9 !important}
-#dashboard .secondary-button,
-#dashboard .credit-action{
-  background:#e5f5fc !important;
-  border-color:#bfe5f4 !important;
-  color:#168bc4 !important;
-}
-#dashboard .status.pending{
-  background:#e5f5fc !important;
-  color:#168bc4 !important;
-}
-#dashboard .stat-card,
-#dashboard .panel{
-  border-color:#dcebf3 !important;
-  box-shadow:0 6px 20px rgba(17,26,50,.055) !important;
-}
-
-/* Keep the mobile login viewport still while browser chrome changes */
-@supports (height: 100svh){
-  #login-screen.login-screen{
-    position:fixed !important;
-    inset:0 !important;
-    width:100% !important;
-    height:100svh !important;
-    min-height:0 !important;
-    overflow:hidden !important;
-    display:grid !important;
-    place-items:center !important;
-    overscroll-behavior:none !important;
-  }
-}
-@media(max-width:760px){
-  body:has(#login-screen:not(.hidden)){
-    height:100%;
-    overflow:hidden !important;
-    overscroll-behavior:none !important;
-  }
-  #login-screen.login-screen{
-    position:fixed !important;
-    top:0 !important;
-    right:0 !important;
-    bottom:0 !important;
-    left:0 !important;
-    min-height:0 !important;
-    height:100vh !important;
-    height:100svh !important;
-    padding:16px !important;
-    overflow:hidden !important;
-    transform:translateZ(0);
-  }
-  #login-screen .login-card{
-    width:min(100%,420px) !important;
-    max-height:calc(100svh - 32px) !important;
-    overflow:auto !important;
-    overscroll-behavior:contain !important;
-    margin:0 !important;
-  }
-}
-
-
-
-/* Full-colour illustrated sticker collage behind the login card */
-#login-screen.login-screen{
-  background-color:#f7fbff !important;
-  background-image:url("./assets/sticker-pattern.svg") !important;
-  background-repeat:repeat !important;
-  background-size:760px 760px !important;
-  background-position:center center !important;
-}
-#login-screen .login-card{
-  width:min(100%,520px) !important;
-  padding:34px 32px !important;
-  border:2px solid #d5eafa !important;
-  border-radius:30px !important;
-  box-shadow:0 18px 48px rgba(17,26,50,.18) !important;
-}
-#login-screen .brand-logo-login{
-  width: min(100%, 205px) !important;
-  max-width:58% !important;
-  margin:0 auto 22px 0 !important;
-}
-#login-screen .login-card .primary-button{
-  height:58px !important;
-  border-radius:14px !important;
-  font-size:17px !important;
-}
-#login-screen .login-card .tiny-note{
-  direction:ltr !important;
-  unicode-bidi:isolate !important;
-  text-align:center !important;
-  font-weight:600 !important;
-  color:#52627b !important;
-  border-top:0 !important;
-  padding-top:12px !important;
-}
-@media(max-width:760px){
- #login-screen.login-screen{
-   background-size:680px 680px !important;
-   background-position:center center !important;
- }
- #login-screen .login-card{
-   width:min(100%,420px) !important;
-   padding:27px 23px !important;
-   border-radius:26px !important;
- }
- #login-screen .brand-logo-login{
-   width: min(100%, 175px) !important;
-   max-width:58% !important;
- }
-}
-
-
-/* Use the exact user-uploaded Sticker Hub artwork */
-#login-screen.login-screen{
-  background-image:url("./assets/sticker-hub-background.png.png") !important;
-  background-size:cover !important;
-  background-position:center center !important;
-  background-repeat:no-repeat !important;
-}
-#login-screen .brand-logo-login,
-.sidebar-brand .brand-logo-sidebar{
-  content:url("./assets/sticker-hub-logo.png.png") !important;
-  object-fit:contain !important;
-}
-
-
-/* Login logo: larger and precisely centered inside the card */
-#login-screen .brand-logo-login{
-  display:block !important;
-  width:min(100%,260px) !important;
-  max-width:76% !important;
-  height:auto !important;
-  margin:0 auto 22px !important;
-  object-fit:contain !important;
-}
-@media(max-width:760px){
-  #login-screen .brand-logo-login{
-    width:min(100%,230px) !important;
-    max-width:76% !important;
-    margin:0 auto 20px !important;
-  }
-}
-
-
-/* Unified bilingual typography: IBM Plex Sans Arabic */
-:root{font-family:"IBM Plex Sans Arabic",sans-serif !important}
-html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-serif !important}
-
-
-/* Subtle floating motion for the original login sticker artwork */
-@keyframes sticker-hub-background-drift{
-  0%{background-position:47% 48%}
-  50%{background-position:53% 51%}
-  100%{background-position:48% 53%}
-}
-#login-screen.login-screen{
-  animation:sticker-hub-background-drift 34s ease-in-out infinite alternate !important;
-  will-change:background-position;
-}
-@media(prefers-reduced-motion:reduce){
-  #login-screen.login-screen{
-    animation:none !important;
-    background-position:center center !important;
-    will-change:auto !important;
-  }
-}
-
-
-/* Match the login action button to the Sticker Hub navy wordmark */
-#login-screen .login-card .primary-button{
-  background:#111A32 !important;
-  color:#FFFFFF !important;
-}
-#login-screen .login-card .primary-button:hover{
-  background:#1b2b4d !important;
-}
-#login-screen .login-card .primary-button:focus-visible{
-  outline:3px solid rgba(17,26,50,.22) !important;
-  outline-offset:3px !important;
-}
-
-
-/* Correct login button accent to match the Sticker Hub logo blue */
-#login-screen .login-card .primary-button{
-  background:#229ED9 !important;
-  color:#FFFFFF !important;
-}
-#login-screen .login-card .primary-button:hover{
-  background:#168bc4 !important;
-}
-#login-screen .login-card .primary-button:focus-visible{
-  outline:3px solid rgba(34,158,217,.24) !important;
-  outline-offset:3px !important;
 }
