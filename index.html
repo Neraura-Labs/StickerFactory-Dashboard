@@ -7,9 +7,8 @@
   <title>Sticker Hub | لوحة الإدارة</title>
   <link rel="stylesheet" href="./styles.css?v=loginselectoff1">
   <script src="./config.js?v=apiurl1"></script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script defer src="./stickers-bg.js?v=shapes1"></script>
-  <script defer src="./app.js?v=236511a"></script>
+  <script defer src="./app.js?v=owner-login-1"></script>
 </head>
 <body>
   <div id="login-screen" class="login-screen">
@@ -17,6 +16,10 @@
       <img class="brand-logo-login" src="./assets/sticker-hub-logo.png.png" alt="Sticker Hub">
       <p class="eyebrow">NERAURA LABS</p>
       <h1>لوحة الإدارة</h1>
+      <label for="login-username">اسم المستخدم</label>
+      <input id="login-username" name="username" type="text" autocomplete="username" required maxlength="80" placeholder="اسم المستخدم">
+      <label for="login-password">كلمة المرور</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="1024" placeholder="كلمة المرور">
       <button class="primary-button" type="submit">دخول</button>
       <p id="login-error" class="error-text" role="alert"></p>
       <p class="tiny-note">Powered By Neraura Labs ©</p>
