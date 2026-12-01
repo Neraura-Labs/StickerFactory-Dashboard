@@ -310,3 +310,22 @@
 /* Unified bilingual typography: IBM Plex Sans Arabic */
 :root{font-family:"IBM Plex Sans Arabic",sans-serif !important}
 html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-serif !important}
+
+
+/* Subtle floating motion for the original login sticker artwork */
+@keyframes sticker-hub-background-drift{
+  0%{background-position:47% 48%}
+  50%{background-position:53% 51%}
+  100%{background-position:48% 53%}
+}
+#login-screen.login-screen{
+  animation:sticker-hub-background-drift 34s ease-in-out infinite alternate !important;
+  will-change:background-position;
+}
+@media(prefers-reduced-motion:reduce){
+  #login-screen.login-screen{
+    animation:none !important;
+    background-position:center center !important;
+    will-change:auto !important;
+  }
+}
