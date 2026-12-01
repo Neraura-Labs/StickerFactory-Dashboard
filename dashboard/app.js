@@ -29,15 +29,8 @@
     toast.className = "toast visible" + (isError ? " error" : "");
     window.setTimeout(() => { toast.className = "toast"; }, 3200);
   }
-  function showLogin(message = "") {
-    $("dashboard").classList.add("hidden");
-    $("login-screen").classList.remove("hidden");
-    $("login-error").textContent = message;
-  }
-  function showDashboard() {
-    $("login-screen").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-    $("role-chip").textContent = state.role.toUpperCase();
+  function redirectToLogin() {
+    window.location.replace("../");
   }
   function persistSession() {
     sessionStorage.setItem("sf_access", state.accessToken);
@@ -96,7 +89,7 @@
     if (response.status === 401 && !retried && await refreshSession()) return api(path, options, true);
     if (response.status === 401) {
       clearSession();
-      showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+      redirectToLogin();
       throw new Error("انتهت الجلسة");
     }
     const data = await response.json().catch(() => ({}));
@@ -118,7 +111,7 @@
     document.querySelectorAll(".nav-link").forEach(button => {
       button.classList.toggle("hidden", !allowed.includes(button.dataset.page) || (button.dataset.page === "payments" && !state.features.manual_topups));
     });
-    showDashboard();
+    $("role-chip").textContent = state.role.toUpperCase();
     await navigate("overview");
   }
   function setLoading() {
@@ -312,26 +305,9 @@
       if (state.accessToken && apiBase) await api("/v1/auth/logout", { method: "POST" });
     } catch (_) {}
     clearSession();
-    showLogin();
+    redirectToLogin();
   }
 
-  $("login-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = event.currentTarget.querySelector("button[type=submit]");
-    button.disabled = true;
-    button.textContent = "جارٍ التحقق…";
-    $("login-error").textContent = "";
-    try {
-      await signIn($("login-username").value.trim(), $("login-password").value);
-    } catch (error) {
-      clearSession();
-      showLogin(error.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = "دخول";
-      $("login-password").value = "";
-    }
-  });
   $("main-nav").addEventListener("click", (event) => {
     const button = event.target.closest("[data-page]");
     if (button) navigate(button.dataset.page);
@@ -627,12 +603,12 @@
   $("logout-button").addEventListener("click", logout);
 
   restoreSession();
-  if (state.accessToken) {
-    verifyAdmin().catch((error) => {
-      clearSession();
-      showLogin(error.message || "تعذر استعادة الجلسة.");
-    });
+  if (!state.accessToken) {
+    redirectToLogin();
   } else {
-    showLogin();
+    verifyAdmin().catch(() => {
+      clearSession();
+      redirectToLogin();
+    });
   }
 })();

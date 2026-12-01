@@ -75,7 +75,7 @@
 }
 #dashboard .main-area{
   background-color:#f4faff;
-  background-image:url("./assets/sticker-pattern.svg");
+  background-image:url("../assets/sticker-pattern.svg");
   background-repeat:repeat;
   background-size:360px 300px;
 }
@@ -132,7 +132,7 @@
 }
 #dashboard .content-area{
   background-color:rgba(242,249,253,.72) !important;
-  background-image:url("./assets/sticker-pattern.svg") !important;
+  background-image:url("../assets/sticker-pattern.svg") !important;
   background-repeat:repeat !important;
   background-size:320px 280px !important;
   background-position:top right !important;
@@ -255,7 +255,7 @@
 /* Use the exact user-uploaded Sticker Hub artwork */
 #login-screen .brand-logo-login,
 .sidebar-brand .brand-logo-sidebar{
-  content:url("./assets/sticker-hub-logo.png.png") !important;
+  content:url("../assets/sticker-hub-logo.png.png") !important;
   object-fit:contain !important;
 }
 
@@ -326,7 +326,7 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
 #login-blur-bg{
   position:absolute;
   inset:-15px;
-  background-image:url("./assets/sticker-hub-background.png.png");
+  background-image:url("../assets/sticker-hub-background.png.png");
   background-size:cover;
   background-position:center center;
   background-repeat:no-repeat;

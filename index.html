@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#111A32">
-  <title>Sticker Hub | لوحة الإدارة</title>
-  <link rel="stylesheet" href="./styles.css?v=loginselectoff1">
-  <script src="./config.js?v=apiurl1"></script>
+  <title>Sticker Hub | تسجيل الدخول</title>
+  <link rel="stylesheet" href="./dashboard/styles.css?v=split-login-1">
+  <script src="./dashboard/config.js?v=split-login-1"></script>
   <script defer src="./stickers-bg.js?v=shapes1"></script>
-  <script defer src="./app.js?v=owner-login-1"></script>
+  <script defer src="./login.js?v=split-login-1"></script>
 </head>
 <body>
   <div id="login-screen" class="login-screen">
@@ -24,40 +24,6 @@
       <p id="login-error" class="error-text" role="alert"></p>
       <p class="tiny-note">Powered By Neraura Labs ©</p>
     </form>
-  </div>
-
-  <div id="dashboard" class="app-shell hidden">
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <img class="brand-logo-sidebar" src="./assets/sticker-hub-logo.png.png" alt="Sticker Hub">
-      </div>
-      <nav id="main-nav" aria-label="القائمة الرئيسية">
-        <button class="nav-link active" data-page="overview"><span>◫</span> نظرة عامة</button>
-        <button class="nav-link" data-page="users"><span>♙</span> المستخدمون</button>
-        <button class="nav-link" data-page="generations"><span>✦</span> عمليات التوليد</button>
-        <button class="nav-link" data-page="reports"><span>⚑</span> البلاغات</button>
-        <button class="nav-link" data-page="publications"><span>✧</span> مراجعة النشر</button>
-        <button class="nav-link" data-page="plans"><span>◇</span> الباقات</button>
-        <button class="nav-link" data-page="payments"><span>↗</span> التحويلات اليدوية</button>
-        <button class="nav-link" data-page="providers"><span>⌘</span> مزودو التوليد</button>
-        <button class="nav-link" data-page="audit"><span>▤</span> سجل النشاط</button>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="secure-note"><span class="status-dot"></span><span>اتصال إداري آمن</span></div>
-        <button id="logout-button" class="logout-button">تسجيل الخروج</button>
-      </div>
-    </aside>
-
-    <main class="main-area">
-      <header class="topbar">
-        <div><p class="eyebrow">ADMINISTRATION</p><h1 id="page-title">نظرة عامة</h1></div>
-        <div class="topbar-actions"><span id="role-chip" class="role-chip">ADMIN</span><button id="refresh-button" class="icon-button" title="تحديث البيانات">↻</button></div>
-      </header>
-      <section id="content" class="content-area">
-        <div class="loading-state">جارٍ تحميل بيانات لوحة الإدارة…</div>
-      </section>
-      <div id="toast" class="toast" role="status"></div>
-    </main>
   </div>
 </body>
 </html>
