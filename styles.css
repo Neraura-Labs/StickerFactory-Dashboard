@@ -345,6 +345,20 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
   will-change:transform;
 }
 
+/* منع تحديد النص وقائمة النسخ بالضغط المطوّل داخل شاشة تسجيل الدخول فقط */
+#login-screen,
+#login-screen *{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+#login-screen input,
+#login-screen textarea{
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
+}
+
 /* الطبقة الخارجية لكل ستيكر: بتتحرك بالضغطة فقط (translate من الـ JS) */
 .sticker-item{
   position:absolute;
