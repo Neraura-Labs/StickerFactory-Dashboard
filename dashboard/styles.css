@@ -496,3 +496,9 @@ body.sidebar-drawer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #dashboard .sidebar,#dashboard .sidebar-backdrop{transition:none !important}
 }
+
+
+/* Place the menu toggle immediately to the right of the current page title */
+#dashboard .page-title-row{display:flex;align-items:center;gap:12px}
+#dashboard .page-title-row .sidebar-toggle{flex:0 0 37px}
+#dashboard .page-heading>.eyebrow{margin:0 0 6px}
