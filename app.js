@@ -2,7 +2,7 @@
   "use strict";
   const cfg = window.STICKER_FACTORY_CONFIG || {};
   const $ = (id) => document.getElementById(id);
-  const state = { accessToken: "", refreshToken: "", role: "", features: {}, page: "overview", loading: false };
+  const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false };
   const titles = {
     overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
     reports: "البلاغات", plans: "الباقات", providers: "مزودو التوليد", audit: "سجل النشاط"
@@ -106,6 +106,7 @@
   async function verifyAdmin() {
     const data = await api("/v1/admin/me");
     state.role = data.role || "admin";
+    state.userId = data.user?.id || "";
     state.features = data.features || {};
     const rolePages = {
       owner: ["overview", "users", "generations", "reports", "plans", "providers", "audit"],
@@ -167,7 +168,10 @@
         '<strong>' + escapeHtml(x.display_name || "بدون اسم") + '</strong><small class="subline">' + escapeHtml(String(x.id).slice(0, 12)) + '</small>',
         escapeHtml(x.telegram_id || "—"), escapeHtml(x.telegram_username ? "@" + x.telegram_username : "—"),
         status(x.account_status), Number(x.credit_balance || 0).toLocaleString("ar-EG"), date(x.created_at),
-        state.features.credit_adjustments ? '<button class="credit-action" data-credit-user="' + escapeHtml(x.id) + '">تعديل الرصيد</button>' : '<span class="muted">—</span>'
+        '<div class="action-buttons">' +
+          (state.features.credit_adjustments ? '<button class="credit-action" data-credit-user="' + escapeHtml(x.id) + '">تعديل الرصيد</button>' : '') +
+          (state.features.user_status && x.id !== state.userId ? '<button data-user-status="' + escapeHtml(x.id) + '" data-current-status="' + escapeHtml(x.account_status || "active") + '">' + (x.account_status === "suspended" ? "تفعيل" : "إيقاف") + '</button>' : '') +
+          '</div>'
       ])) + '</section>';
   }
   async function renderGenerations() {
@@ -271,6 +275,27 @@
     if (button) navigate(button.dataset.page);
   });
   $("content").addEventListener("click", async (event) => {
+    const statusButton = event.target.closest("[data-user-status]");
+    if (statusButton) {
+      const userId = statusButton.dataset.userStatus;
+      const nextStatus = statusButton.dataset.currentStatus === "suspended" ? "active" : "suspended";
+      if (!window.confirm(nextStatus === "suspended" ? "تأكيد إيقاف حساب المستخدم؟" : "تأكيد إعادة تفعيل الحساب؟")) return;
+      const note = window.prompt("اكتب سبب الإجراء:");
+      if (note === null || !note.trim()) return;
+      statusButton.disabled = true;
+      try {
+        await api("/v1/admin/users/" + encodeURIComponent(userId) + "/status", {
+          method: "PATCH",
+          body: JSON.stringify({ status: nextStatus, note: note.trim() })
+        });
+        showToast(nextStatus === "suspended" ? "تم إيقاف الحساب وتسجيل الإجراء." : "تم تفعيل الحساب وتسجيل الإجراء.");
+        await navigate("users");
+      } catch (error) {
+        showToast(error.message, true);
+        statusButton.disabled = false;
+      }
+      return;
+    }
     const creditButton = event.target.closest("[data-credit-user]");
     if (creditButton) {
       const userId = creditButton.dataset.creditUser;
