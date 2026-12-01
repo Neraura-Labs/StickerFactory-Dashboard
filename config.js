@@ -2,5 +2,5 @@
 window.STICKER_FACTORY_CONFIG = {
   SUPABASE_URL: "",
   SUPABASE_PUBLISHABLE_KEY: "",
-  API_BASE_URL: ""
+  API_BASE_URL: "https://stickerhub.apps.bot-hosting.cloud"
 };
