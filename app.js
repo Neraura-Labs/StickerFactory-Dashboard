@@ -116,7 +116,7 @@
     };
     const allowed = rolePages[state.role] || [];
     document.querySelectorAll(".nav-link").forEach(button => {
-      button.classList.toggle("hidden", !allowed.includes(button.dataset.page));
+      button.classList.toggle("hidden", !allowed.includes(button.dataset.page) || (button.dataset.page === "payments" && !state.features.manual_topups));
     });
     showDashboard();
     await navigate("overview");
