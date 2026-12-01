@@ -53,6 +53,11 @@
 #login-screen .login-card .primary-button:hover{
   background:#168bc4 !important;
 }
+/* Keep the login logo on the visual left side of the card */
+#login-screen .brand-logo-login{
+  margin-left:0 !important;
+  margin-right:auto !important;
+}
 #login-screen .login-card .tiny-note{
   border-top-color:#dcebf2 !important;
   color:#52627b !important;
