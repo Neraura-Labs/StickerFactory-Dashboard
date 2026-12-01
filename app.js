@@ -198,11 +198,12 @@
   async function renderPlans() {
     const data = await api("/v1/admin/plans");
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>الباقات</h2><p>الخطط والرصيد الشهري والإعدادات الحالية.</p></div></div>' +
-      table(["الباقة", "الكود", "السعر", "الدورة", "الرصيد الشهري", "الحالة", "الترتيب"], (data.items || []).map(x => [
+      table(["الباقة", "الكود", "السعر", "الدورة", "الرصيد الشهري", "الحالة", "الترتيب", "إجراء"], (data.items || []).map(x => [
         '<strong>' + escapeHtml(x.name) + '</strong><small class="subline">' + escapeHtml(x.description || "") + '</small>',
         '<code>' + escapeHtml(x.code) + '</code>', money(x.price_minor, x.currency),
         escapeHtml(x.billing_period), Number(x.monthly_credits || 0).toLocaleString("ar-EG"),
-        status(x.is_active ? "active" : "disabled"), escapeHtml(x.sort_order)
+        status(x.is_active ? "active" : "disabled"), escapeHtml(x.sort_order),
+        state.features.plan_management ? '<button data-plan-id="' + escapeHtml(x.id) + '" data-plan-price="' + escapeHtml(x.price_minor) + '" data-plan-credits="' + escapeHtml(x.monthly_credits) + '" data-plan-order="' + escapeHtml(x.sort_order) + '" data-plan-active="' + String(!!x.is_active) + '">تعديل الباقة</button>' : '<span class="muted">التعديل غير مفعل</span>'
       ])) + '</section>';
   }
   async function renderProviders() {
@@ -276,6 +277,46 @@
     if (button) navigate(button.dataset.page);
   });
   $("content").addEventListener("click", async (event) => {
+    const planButton = event.target.closest("[data-plan-id]");
+    if (planButton) {
+      const planId = planButton.dataset.planId;
+      const priceText = window.prompt("السعر بوحدة العملة الصغرى (مثال: 19900 = 199.00):", planButton.dataset.planPrice);
+      if (priceText === null) return;
+      const priceMinor = Number(priceText.trim());
+      const creditsText = window.prompt("عدد الأرصدة الشهرية:", planButton.dataset.planCredits);
+      if (creditsText === null) return;
+      const monthlyCredits = Number(creditsText.trim());
+      const orderText = window.prompt("ترتيب ظهور الباقة:", planButton.dataset.planOrder);
+      if (orderText === null) return;
+      const sortOrder = Number(orderText.trim());
+      if (![priceMinor, monthlyCredits, sortOrder].every(Number.isSafeInteger) ||
+          priceMinor < 0 || priceMinor > 100000000 ||
+          monthlyCredits < 0 || monthlyCredits > 10000000 ||
+          sortOrder < 0 || sortOrder > 100000) {
+        showToast("راجع السعر والأرصدة والترتيب؛ لازم تكون أرقامًا صحيحة داخل الحدود.", true);
+        return;
+      }
+      const isActive = planButton.dataset.planActive !== "true";
+      if (!window.confirm(isActive ? "تأكيد تفعيل الباقة بالقيم الجديدة؟" : "تأكيد تعطيل الباقة وحفظ القيم الجديدة؟")) return;
+      planButton.disabled = true;
+      try {
+        await api("/v1/admin/plans/" + encodeURIComponent(planId), {
+          method: "PATCH",
+          body: JSON.stringify({
+            price_minor: priceMinor,
+            monthly_credits: monthlyCredits,
+            is_active: isActive,
+            sort_order: sortOrder
+          })
+        });
+        showToast("تم تحديث الباقة وتسجيل الإجراء.");
+        await navigate("plans");
+      } catch (error) {
+        showToast(error.message, true);
+        planButton.disabled = false;
+      }
+      return;
+    }
     const providerButton = event.target.closest("[data-provider-id]");
     if (providerButton) {
       const providerId = providerButton.dataset.providerId;
