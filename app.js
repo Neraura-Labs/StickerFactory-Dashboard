@@ -2,7 +2,7 @@
   "use strict";
   const cfg = window.STICKER_FACTORY_CONFIG || {};
   const $ = (id) => document.getElementById(id);
-  const state = { accessToken: "", refreshToken: "", role: "", page: "overview", loading: false };
+  const state = { accessToken: "", refreshToken: "", role: "", features: {}, page: "overview", loading: false };
   const titles = {
     overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
     reports: "البلاغات", plans: "الباقات", providers: "مزودو التوليد", audit: "سجل النشاط"
@@ -106,6 +106,7 @@
   async function verifyAdmin() {
     const data = await api("/v1/admin/me");
     state.role = data.role || "admin";
+    state.features = data.features || {};
     const rolePages = {
       owner: ["overview", "users", "generations", "reports", "plans", "providers", "audit"],
       admin: ["overview", "users", "generations", "reports", "plans", "providers", "audit"],
@@ -186,7 +187,7 @@
         '<code>' + escapeHtml(String(x.reporter_id).slice(0, 8)) + '</code>',
         '<code>' + escapeHtml(String(x.sticker_id).slice(0, 8)) + '</code>',
         escapeHtml(x.reason), escapeHtml(x.details || "—"), status(x.status), date(x.created_at),
-        '<div class="action-buttons"><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="reviewing">مراجعة</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="resolved">حل</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="dismissed">رفض</button></div>'
+        state.features.report_review ? '<div class="action-buttons"><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="reviewing">مراجعة</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="resolved">حل</button><button data-report-id="' + escapeHtml(x.id) + '" data-report-status="dismissed">رفض</button></div>' : '<span class="muted">المراجعة غير مفعلة</span>'
       ])) + '</section>';
   }
   async function renderPlans() {
