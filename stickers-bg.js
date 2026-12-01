@@ -93,51 +93,64 @@
     });
   }
 
-  // ===== كل الستيكرز تتجمع عند نقطة الضغط وتتبعها، ثم ترجع لمواضعها الأصلية =====
+  // ===== كل الستيكرز تتجمع في مساحة واسعة حول الإصبع وتتبع حركته =====
   function initTouchFollow() {
     let pointerActive = false;
     let pointerX = 0;
     let pointerY = 0;
 
-    const STIFFNESS = 0.16;
-    const DAMPING = 0.76;
+    const STIFFNESS = 0.28;
+    const DAMPING = 0.70;
+    const CLUSTER_RADIUS_MIN = 70;
+    const CLUSTER_RADIUS_MAX = 190;
+
+    // توزيع ثابت لكل ستيكر حول نقطة اللمس حتى لا تتكدس كلها فوق بعضها.
+    items.forEach((it, index) => {
+      const angle = index * 2.399963229728653;
+      const radius = CLUSTER_RADIUS_MIN +
+        ((index * 47) % 100) / 100 * (CLUSTER_RADIUS_MAX - CLUSTER_RADIUS_MIN);
+      it.clusterX = Math.cos(angle) * radius;
+      it.clusterY = Math.sin(angle) * radius;
+    });
+
+    function updatePointer(e) {
+      const rect = document.getElementById("sticker-bg-fixed").getBoundingClientRect();
+      pointerX = e.clientX - rect.left;
+      pointerY = e.clientY - rect.top;
+    }
 
     function onStart(e) {
       if (e.isPrimary === false) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       pointerActive = true;
-      pointerX = e.clientX;
-      pointerY = e.clientY;
+      updatePointer(e);
     }
 
     function onMove(e) {
       if (!pointerActive || e.isPrimary === false) return;
-      pointerX = e.clientX;
-      pointerY = e.clientY;
+      updatePointer(e);
     }
 
     function onEnd() {
       pointerActive = false;
     }
 
-    // Pointer Events توحّد اللمس والقلم والماوس على الموبايل والكمبيوتر.
-    document.addEventListener("pointerdown", onStart, { passive: true });
-    document.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerup", onEnd, { passive: true });
-    document.addEventListener("pointercancel", onEnd, { passive: true });
+    // الاستماع على window يضمن استمرار التتبع حتى لو الإصبع اتحرك خارج العنصر.
+    window.addEventListener("pointerdown", onStart, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onEnd, { passive: true });
+    window.addEventListener("pointercancel", onEnd, { passive: true });
     window.addEventListener("blur", onEnd);
 
     function tick() {
       items.forEach((it) => {
         const currentX = it.bx + it.ox;
         const currentY = it.by + it.oy;
-        const targetX = pointerActive ? pointerX : it.bx;
-        const targetY = pointerActive ? pointerY : it.by;
+        const targetX = pointerActive ? pointerX + it.clusterX : it.bx;
+        const targetY = pointerActive ? pointerY + it.clusterY : it.by;
 
-        // لا يوجد نطاق جذب: كل الستيكرز تتحرك مهما كان بعدها عن نقطة الضغط.
         it.vx += (targetX - currentX) * STIFFNESS;
         it.vy += (targetY - currentY) * STIFFNESS;
-
         it.vx *= DAMPING;
         it.vy *= DAMPING;
         it.ox += it.vx;
