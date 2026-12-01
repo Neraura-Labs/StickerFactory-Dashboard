@@ -113,7 +113,8 @@
     });
     $("dashboard").classList.remove("hidden");
     $("role-chip").textContent = state.role.toUpperCase();
-    await navigate("overview");
+    const savedPage = sessionStorage.getItem("sf_admin_page") || "overview";
+    await navigate(allowed.includes(savedPage) ? savedPage : "overview");
   }
   function setLoading() {
     $("content").innerHTML = '<div class="loading-state">جارٍ تحميل البيانات…</div>';
@@ -284,6 +285,7 @@
   async function navigate(page) {
     if (!titles[page] || state.loading) return;
     state.page = page;
+    sessionStorage.setItem("sf_admin_page", page);
     state.loading = true;
     $("page-title").textContent = titles[page];
     document.querySelectorAll(".nav-link").forEach(button => button.classList.toggle("active", button.dataset.page === page));
