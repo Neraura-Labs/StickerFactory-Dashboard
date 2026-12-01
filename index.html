@@ -7,6 +7,7 @@
   <title>StickerFactory | لوحة الإدارة</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./config.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -15,14 +16,10 @@
       <div class="brand-mark">S<span>F</span></div>
       <p class="eyebrow">STICKER FACTORY</p>
       <h1>لوحة الإدارة</h1>
-      <p class="muted">سجّل الدخول بحساب إداري مفعّل.</p>
-      <label for="email">البريد الإلكتروني</label>
-      <input id="email" name="email" type="email" autocomplete="username" required>
-      <label for="password">كلمة المرور</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
-      <button class="primary-button" type="submit">تسجيل الدخول</button>
+      <p class="muted">الدخول محمي بحساب Telegram المصرّح له فقط.</p>
+      <button class="primary-button" type="submit">تسجيل الدخول عبر Telegram</button>
       <p id="login-error" class="error-text" role="alert"></p>
-      <p class="tiny-note">الدخول متاح للحسابات التي لديها دور إداري في النظام فقط.</p>
+      <p class="tiny-note">افتح اللوحة من Telegram. لا يُسمح إلا بحساب المالك المحدد على السيرفر.</p>
     </form>
   </div>
 
