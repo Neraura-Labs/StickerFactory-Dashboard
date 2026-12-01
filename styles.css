@@ -316,6 +316,7 @@ html,body,button,input,textarea,select{font-family:"IBM Plex Sans Arabic",sans-s
    ================================================================ */
 #login-screen.login-screen{
   position:relative !important;
+  touch-action:none; /* يمنع إلغاء تتبع الإصبع أثناء السحب */
   isolation:isolate !important;
   overflow:hidden !important;
   background-color:#eaf6fc !important;
