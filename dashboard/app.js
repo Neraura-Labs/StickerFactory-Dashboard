@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false, userSearch: "" };
   const titles = {
-    overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
+    overview: "نظرة عامة", users: "المستخدمون", credits: "شحن الرصيد", generations: "عمليات التوليد",
     reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط", "bot-settings": "إعدادات البوت"
   };
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
@@ -113,14 +113,14 @@
     state.userId = data.user?.id || "";
     state.features = data.features || {};
     const rolePages = {
-      owner: ["overview", "users", "generations", "reports", "publications", "plans", "payments", "providers", "audit", "bot-settings"],
-      admin: ["overview", "users", "generations", "reports", "publications", "plans", "payments", "providers", "audit"],
+      owner: ["overview", "users", "credits", "generations", "reports", "publications", "plans", "payments", "providers", "audit", "bot-settings"],
+      admin: ["overview", "users", "credits", "generations", "reports", "publications", "plans", "payments", "providers", "audit"],
       support: ["overview", "users", "generations"],
       moderator: ["overview", "reports", "publications"]
     };
     const allowed = rolePages[state.role] || [];
     document.querySelectorAll(".nav-link").forEach(button => {
-      button.classList.toggle("hidden", !allowed.includes(button.dataset.page) || (button.dataset.page === "payments" && !state.features.manual_topups));
+      button.classList.toggle("hidden", !allowed.includes(button.dataset.page) || (button.dataset.page === "payments" && !state.features.manual_topups) || (button.dataset.page === "credits" && !state.features.credit_adjustments));
     });
     $("dashboard").classList.remove("hidden");
     const savedPage = sessionStorage.getItem("sf_admin_page") || "overview";
@@ -167,21 +167,33 @@
       ])) + '</section></div>';
   }
   async function renderUsers() {
+    const data = await api("/v1/admin/users?limit=50");
+    const items = data.items || [];
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>المستخدمون</h2><p>الحسابات المسجلة وحالتها ورصيد كل حساب.</p></div><span class="count-chip">' + items.length + ' نتيجة</span></div>' +
+      table(["المستخدم", "Telegram ID", "اسم المستخدم", "الحالة", "الرصيد", "تاريخ التسجيل", "إجراء"], items.map(x => [
+        '<strong>' + escapeHtml(x.display_name || "بدون اسم") + '</strong><small class="subline">' + escapeHtml(String(x.id).slice(0, 12)) + '</small>',
+        escapeHtml(x.telegram_id || "—"), escapeHtml(x.telegram_username ? "@" + x.telegram_username : "—"),
+        status(x.account_status), Number(x.credit_balance || 0).toLocaleString("ar-EG"), date(x.created_at),
+        state.features.user_status && x.id !== state.userId
+          ? '<button data-user-status="' + escapeHtml(x.id) + '" data-current-status="' + escapeHtml(x.account_status || "active") + '">' + (x.account_status === "suspended" ? "تفعيل" : "إيقاف") + '</button>'
+          : '<span class="muted">—</span>'
+      ])) + '</section>';
+  }
+  async function renderCredits() {
     const search = String(state.userSearch || "").trim();
     const data = await api("/v1/admin/users?limit=50&search=" + encodeURIComponent(search));
     const items = data.items || [];
-    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>المستخدمون</h2><p>ابحث برقم Telegram ID لعرض الحساب ورصيده ثم إضافة النقاط.</p></div><span class="count-chip">' + items.length + ' نتيجة</span></div>' +
-      '<form class="user-search-form" id="user-search-form"><label for="user-telegram-search">رقم Telegram ID</label><input id="user-telegram-search" name="search" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب Telegram ID للبحث" value="' + escapeHtml(search) + '"><button type="submit" class="secondary-button">بحث</button>' +
-      (search ? '<button type="button" class="clear-user-search" data-clear-user-search>مسح البحث</button>' : '') + '</form>' +
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>شحن الرصيد</h2><p>ابحث برقم Telegram ID لعرض الحساب ورصيده الحالي ثم إضافة النقاط.</p></div><span class="count-chip">' + items.length + ' نتيجة</span></div>' +
+      '<form class="user-search-form" id="credit-search-form"><label for="credit-telegram-search">رقم Telegram ID</label><input id="credit-telegram-search" name="search" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب Telegram ID للبحث" value="' + escapeHtml(search) + '"><button type="submit" class="secondary-button">بحث</button>' +
+      (search ? '<button type="button" class="clear-user-search" data-clear-credit-search>مسح البحث</button>' : '') + '</form>' +
       table(["المستخدم", "Telegram ID", "اسم المستخدم", "الحالة", "الرصيد الحالي", "تاريخ التسجيل", "إجراء"], items.map(x => [
         '<strong>' + escapeHtml(x.display_name || "بدون اسم") + '</strong><small class="subline">' + escapeHtml(String(x.id).slice(0, 12)) + '</small>',
         escapeHtml(x.telegram_id || "—"), escapeHtml(x.telegram_username ? "@" + x.telegram_username : "—"),
         status(x.account_status), Number(x.credit_balance || 0).toLocaleString("ar-EG"), date(x.created_at),
-        '<div class="action-buttons">' +
-          (state.features.credit_adjustments ? '<button class="credit-action" data-credit-user="' + escapeHtml(x.id) + '" data-credit-name="' + escapeHtml(x.display_name || "المستخدم") + '" data-credit-telegram="' + escapeHtml(x.telegram_id || "") + '" data-credit-balance="' + Number(x.credit_balance || 0) + '">إضافة رصيد</button>' : '') +
-          (state.features.user_status && x.id !== state.userId ? '<button data-user-status="' + escapeHtml(x.id) + '" data-current-status="' + escapeHtml(x.account_status || "active") + '">' + (x.account_status === "suspended" ? "تفعيل" : "إيقاف") + '</button>' : '') +
-          '</div>'
-      ])) + (items.length ? '' : '<div class="empty-state">' + (search ? 'لا يوجد مستخدم بهذا الرقم.' : 'لا توجد حسابات مسجلة حتى الآن.') + '</div>') + '</section>';
+        state.features.credit_adjustments
+          ? '<button class="credit-action" data-credit-user="' + escapeHtml(x.id) + '" data-credit-name="' + escapeHtml(x.display_name || "المستخدم") + '" data-credit-telegram="' + escapeHtml(x.telegram_id || "") + '" data-credit-balance="' + Number(x.credit_balance || 0) + '">إضافة رصيد</button>'
+          : '<span class="muted">إضافة الرصيد غير مفعلة</span>'
+      ])) + (items.length ? '' : '<div class="empty-state">' + (search ? 'لا يوجد مستخدم بهذا الرقم.' : 'اكتب رقم Telegram ID للبحث عن مستخدم.') + '</div>') + '</section>';
   }
   async function renderGenerations() {
     const data = await api("/v1/admin/generations?limit=75");
@@ -431,7 +443,7 @@
     setLoading();
     try {
       const renderers = {
-        overview: renderOverview, users: renderUsers, generations: renderGenerations,
+        overview: renderOverview, users: renderUsers, credits: renderCredits, generations: renderGenerations,
         reports: renderReports, publications: renderPublications, plans: renderPlans, payments: renderPayments, providers: renderProviders, audit: renderAudit, "bot-settings": renderBotSettings
       };
       await renderers[page]();
@@ -1095,7 +1107,7 @@
         });
         sessionStorage.removeItem(pendingKey);
         showToast("تمت إضافة النقاط. الرصيد الجديد: " + Number(result.balance).toLocaleString("ar-EG"));
-        await navigate("users");
+        await navigate("credits");
       } catch (error) {
         showToast(error.message + " — احتفظنا برقم العملية لإعادة المحاولة بأمان.", true);
         creditButton.disabled = false;
@@ -1140,21 +1152,21 @@
       }
       return;
     }
-    const clearSearch = event.target.closest("[data-clear-user-search]");
+    const clearSearch = event.target.closest("[data-clear-credit-search]");
     if (clearSearch) {
       state.userSearch = "";
-      navigate("users");
+      navigate("credits");
       return;
     }
     const button = event.target.closest("[data-go]");
     if (button) navigate(button.dataset.go);
   });
   document.addEventListener("submit", event => {
-    const form = event.target.closest("#user-search-form");
+    const form = event.target.closest("#credit-search-form");
     if (!form) return;
     event.preventDefault();
     state.userSearch = form.querySelector('[name="search"]')?.value?.trim() || "";
-    navigate("users");
+    navigate("credits");
   });
   $("refresh-button").addEventListener("click", () => navigate(state.page));
   $("logout-button").addEventListener("click", showLogoutConfirmation);
