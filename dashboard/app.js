@@ -2,7 +2,7 @@
   "use strict";
   const cfg = window.STICKER_FACTORY_CONFIG || {};
   const $ = (id) => document.getElementById(id);
-  const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false };
+  const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false, userSearch: "" };
   const titles = {
     overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
     reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط", "bot-settings": "إعدادات البوت"
@@ -167,17 +167,21 @@
       ])) + '</section></div>';
   }
   async function renderUsers() {
-    const data = await api("/v1/admin/users?limit=50");
-    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>المستخدمون</h2><p>الحسابات المسجلة ورصيد كل حساب.</p></div><span class="count-chip">' + (data.items || []).length + ' نتيجة</span></div>' +
-      table(["المستخدم", "Telegram ID", "اسم المستخدم", "الحالة", "الرصيد", "تاريخ التسجيل", "إجراء"], (data.items || []).map(x => [
+    const search = String(state.userSearch || "").trim();
+    const data = await api("/v1/admin/users?limit=50&search=" + encodeURIComponent(search));
+    const items = data.items || [];
+    $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>المستخدمون</h2><p>ابحث برقم Telegram ID لعرض الحساب ورصيده ثم إضافة النقاط.</p></div><span class="count-chip">' + items.length + ' نتيجة</span></div>' +
+      '<form class="user-search-form" id="user-search-form"><label for="user-telegram-search">رقم Telegram ID</label><input id="user-telegram-search" name="search" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب Telegram ID للبحث" value="' + escapeHtml(search) + '"><button type="submit" class="secondary-button">بحث</button>' +
+      (search ? '<button type="button" class="clear-user-search" data-clear-user-search>مسح البحث</button>' : '') + '</form>' +
+      table(["المستخدم", "Telegram ID", "اسم المستخدم", "الحالة", "الرصيد الحالي", "تاريخ التسجيل", "إجراء"], items.map(x => [
         '<strong>' + escapeHtml(x.display_name || "بدون اسم") + '</strong><small class="subline">' + escapeHtml(String(x.id).slice(0, 12)) + '</small>',
         escapeHtml(x.telegram_id || "—"), escapeHtml(x.telegram_username ? "@" + x.telegram_username : "—"),
         status(x.account_status), Number(x.credit_balance || 0).toLocaleString("ar-EG"), date(x.created_at),
         '<div class="action-buttons">' +
-          (state.features.credit_adjustments ? '<button class="credit-action" data-credit-user="' + escapeHtml(x.id) + '">تعديل الرصيد</button>' : '') +
+          (state.features.credit_adjustments ? '<button class="credit-action" data-credit-user="' + escapeHtml(x.id) + '" data-credit-name="' + escapeHtml(x.display_name || "المستخدم") + '" data-credit-telegram="' + escapeHtml(x.telegram_id || "") + '" data-credit-balance="' + Number(x.credit_balance || 0) + '">إضافة رصيد</button>' : '') +
           (state.features.user_status && x.id !== state.userId ? '<button data-user-status="' + escapeHtml(x.id) + '" data-current-status="' + escapeHtml(x.account_status || "active") + '">' + (x.account_status === "suspended" ? "تفعيل" : "إيقاف") + '</button>' : '') +
           '</div>'
-      ])) + '</section>';
+      ])) + (items.length ? '' : '<div class="empty-state">' + (search ? 'لا يوجد مستخدم بهذا الرقم.' : 'لا توجد حسابات مسجلة حتى الآن.') + '</div>') + '</section>';
   }
   async function renderGenerations() {
     const data = await api("/v1/admin/generations?limit=75");
@@ -1064,15 +1068,22 @@
       if (payload) {
         if (!window.confirm("في عملية تعديل رصيد سابقة لم يتم تأكيد نتيجتها. هل تريد إعادة إرسال نفس العملية بنفس رقم التتبع؟")) return;
       } else {
-        const amountText = window.prompt("أدخل مقدار الرصيد: رقم موجب للإضافة وسالب للخصم.");
+        const currentBalance = Number(creditButton.dataset.creditBalance || 0);
+        const amountText = window.prompt("أدخل عدد النقاط المراد إضافتها للمستخدم " + (creditButton.dataset.creditName || "") + ":", "50");
         if (amountText === null) return;
         const amount = Number(amountText.trim());
-        if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 1000000) {
-          showToast("المبلغ لازم يكون رقمًا صحيحًا غير صفر وفي الحدود المسموحة.", true);
+        if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000) {
+          showToast("عدد النقاط لازم يكون رقمًا صحيحًا موجبًا لا يتجاوز 1,000,000.", true);
           return;
         }
-        const description = window.prompt("اكتب سبب تعديل الرصيد:");
+        const description = window.prompt("اكتب سبب إضافة الرصيد:");
         if (description === null || !description.trim()) return;
+        const nextBalance = currentBalance + amount;
+        const confirmText = "تأكيد إضافة " + amount.toLocaleString("ar-EG") + " نقطة؟\\nالمستخدم: " + (creditButton.dataset.creditName || "") +
+          "\\nTelegram ID: " + (creditButton.dataset.creditTelegram || "—") +
+          "\\nالرصيد الحالي: " + currentBalance.toLocaleString("ar-EG") +
+          "\\nالرصيد بعد الإضافة: " + nextBalance.toLocaleString("ar-EG");
+        if (!window.confirm(confirmText)) return;
         payload = { amount, description: description.trim(), idempotency_key: crypto.randomUUID() };
         sessionStorage.setItem(pendingKey, JSON.stringify(payload));
       }
@@ -1083,7 +1094,7 @@
           body: JSON.stringify(payload)
         });
         sessionStorage.removeItem(pendingKey);
-        showToast("تم تعديل الرصيد. الرصيد الجديد: " + Number(result.balance).toLocaleString("ar-EG"));
+        showToast("تمت إضافة النقاط. الرصيد الجديد: " + Number(result.balance).toLocaleString("ar-EG"));
         await navigate("users");
       } catch (error) {
         showToast(error.message + " — احتفظنا برقم العملية لإعادة المحاولة بأمان.", true);
@@ -1129,8 +1140,21 @@
       }
       return;
     }
+    const clearSearch = event.target.closest("[data-clear-user-search]");
+    if (clearSearch) {
+      state.userSearch = "";
+      navigate("users");
+      return;
+    }
     const button = event.target.closest("[data-go]");
     if (button) navigate(button.dataset.go);
+  });
+  document.addEventListener("submit", event => {
+    const form = event.target.closest("#user-search-form");
+    if (!form) return;
+    event.preventDefault();
+    state.userSearch = form.querySelector('[name="search"]')?.value?.trim() || "";
+    navigate("users");
   });
   $("refresh-button").addEventListener("click", () => navigate(state.page));
   $("logout-button").addEventListener("click", showLogoutConfirmation);
