@@ -420,6 +420,7 @@
     if (!titles[page] || state.loading) return;
     state.page = page;
     sessionStorage.setItem("sf_admin_page", page);
+    $("content").classList.toggle("bot-settings-page", page === "bot-settings");
     state.loading = true;
     $("page-title").textContent = titles[page];
     document.querySelectorAll(".nav-link").forEach(button => button.classList.toggle("active", button.dataset.page === page));
