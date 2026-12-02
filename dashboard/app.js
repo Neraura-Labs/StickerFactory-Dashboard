@@ -303,6 +303,22 @@
     const commands = Array.isArray(settings.commands) ? settings.commands : [];
     const interaction = settings.interaction || {};
     const features = settings.features || {};
+    const revisionSummary = (item, index) => {
+      const older = (historyData.items || [])[index + 1];
+      if (!older) return "الإصدار الأساسي";
+      const current = item.settings || {};
+      const previous = older.settings || {};
+      const changedMessages = Object.keys({ ...(previous.messages || {}), ...(current.messages || {}) })
+        .filter(key => (previous.messages || {})[key] !== (current.messages || {})[key]).length;
+      const changes = [];
+      if (changedMessages) changes.push("تعديل " + changedMessages + " رسالة");
+      if (JSON.stringify(current.menu_buttons || []) !== JSON.stringify(previous.menu_buttons || [])) changes.push("أزرار القائمة");
+      if (JSON.stringify(current.help_buttons || []) !== JSON.stringify(previous.help_buttons || [])) changes.push("أزرار المساعدة");
+      if (JSON.stringify(current.commands || []) !== JSON.stringify(previous.commands || [])) changes.push("أوامر Telegram");
+      if (JSON.stringify(current.features || {}) !== JSON.stringify(previous.features || {})) changes.push("الخدمات");
+      if (JSON.stringify(current.interaction || {}) !== JSON.stringify(previous.interaction || {})) changes.push("سلوك الرسائل");
+      return changes.length ? changes.join(" · ") : "لا توجد تغييرات ظاهرة";
+    };
     const messageField = (key, label, value, maxLength, hint) =>
       '<label class="bot-setting-field"><span>' + escapeHtml(label) + '</span>' +
       '<textarea data-bot-message="' + key + '" maxlength="' + maxLength + '" rows="' + (key === "help" ? 10 : 5) + '">' +
@@ -397,7 +413,7 @@
       '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>' +
       '<section class="panel bot-settings-history"><div class="panel-heading"><div><h2>سجل الإصدارات</h2><p>تقدر تراجع الإصدارات السابقة وتستعيد إعداداتها. الاستعادة تنشئ إصدارًا جديدًا ولا تمسح السجل.</p></div></div>' +
       ((historyData.items || []).length ? '<div class="bot-history-list">' + historyData.items.map(item =>
-        '<div class="bot-history-item"><div><strong>الإصدار ' + Number(item.version) + '</strong><small>' + escapeHtml(date(item.created_at)) + '</small></div>' +
+        '<div class="bot-history-item"><div><strong>الإصدار ' + Number(item.version) + '</strong><small>' + escapeHtml(date(item.created_at)) + '</small><small>بواسطة: ' + (item.changed_by ? "المالك" : "غير محدد") + ' · ' + escapeHtml(revisionSummary(item, index)) + '</small></div>' +
         '<button class="secondary-button" data-restore-bot-settings="' + Number(item.version) + '" ' + (Number(item.version) === Number(data.version) ? 'disabled' : '') + '>استعادة هذا الإصدار</button></div>'
       ).join('') + '</div>' : '<p class="muted">لا توجد إصدارات سابقة حتى الآن.</p>') + '</section>';
   }
