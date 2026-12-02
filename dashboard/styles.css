@@ -551,3 +551,197 @@ body.sidebar-drawer-open{overflow:hidden}
 .bot-history-item button{white-space:nowrap}
 .bot-history-item button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:560px){.bot-history-item{align-items:flex-start;flex-direction:column}.bot-history-item button{width:100%}}
+
+
+/* Bot settings: consistent cards, compact accordion sections and safe responsive grids */
+#dashboard .bot-settings-panel,
+#dashboard .bot-settings-section{
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
+#dashboard .bot-settings-section{
+  padding:0;
+  margin-bottom:14px;
+}
+#dashboard .bot-settings-section > summary{
+  list-style:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-width:0;
+  padding:20px 22px;
+  color:#111A32;
+  user-select:none;
+}
+#dashboard .bot-settings-section > summary::-webkit-details-marker{display:none}
+#dashboard .bot-settings-section > summary::after{
+  content:"⌄";
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  background:#eaf6fc;
+  color:#168bc4;
+  font-size:20px;
+  transition:transform .2s ease;
+}
+#dashboard .bot-settings-section[open] > summary{
+  border-bottom:1px solid #e6eef3;
+  background:linear-gradient(180deg,#fff,#fbfdff);
+}
+#dashboard .bot-settings-section[open] > summary::after{transform:rotate(180deg)}
+#dashboard .bot-settings-section > summary > span{
+  display:grid;
+  gap:5px;
+  min-width:0;
+}
+#dashboard .bot-settings-section > summary strong{
+  font-size:15px;
+  line-height:1.5;
+  color:#111A32;
+}
+#dashboard .bot-settings-section > summary small{
+  color:#718096;
+  font-size:12px;
+  line-height:1.7;
+  font-weight:400;
+  overflow-wrap:anywhere;
+}
+#dashboard .bot-settings-section > summary > b{
+  flex:0 0 auto;
+  padding:6px 10px;
+  border-radius:999px;
+  background:#eaf6fc;
+  color:#168bc4;
+  font-size:11px;
+  white-space:nowrap;
+}
+#dashboard .bot-settings-section > .bot-settings-grid,
+#dashboard .bot-settings-section > .bot-menu-list{
+  padding:20px;
+  min-width:0;
+}
+#dashboard .bot-settings-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+}
+#dashboard .bot-settings-grid > *,
+#dashboard .bot-menu-list > *{min-width:0;max-width:100%}
+#dashboard .bot-setting-field{
+  min-width:0;
+  overflow:hidden;
+  line-height:1.55;
+}
+#dashboard .bot-setting-field > span,
+#dashboard .bot-setting-field small{
+  overflow-wrap:anywhere;
+}
+#dashboard .bot-setting-field textarea{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:112px;
+  resize:vertical;
+  overflow-wrap:anywhere;
+}
+#dashboard .bot-menu-list{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+}
+#dashboard .bot-menu-item{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+  gap:10px;
+  overflow:hidden;
+}
+#dashboard .bot-menu-item > input,
+#dashboard .bot-menu-item > label,
+#dashboard .bot-menu-item > strong{min-width:0;max-width:100%}
+#dashboard .bot-menu-item > input{
+  box-sizing:border-box;
+  width:100%;
+}
+#dashboard .bot-menu-item > label:not(.bot-menu-toggle){
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px;
+  color:#52627b;
+}
+#dashboard .bot-menu-item > label:not(.bot-menu-toggle) input{
+  box-sizing:border-box;
+  width:64px;
+  min-width:0;
+  max-width:64px;
+  padding:7px 5px;
+  border:1px solid #d9e3ee;
+  border-radius:8px;
+}
+#dashboard .bot-menu-toggle{
+  min-width:0;
+  white-space:normal;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+#dashboard .bot-command-item > input{grid-column:1/-1}
+#dashboard .bot-command-item > strong{
+  overflow-wrap:anywhere;
+  direction:ltr;
+  text-align:left;
+}
+#dashboard .bot-feature-list .bot-menu-toggle{
+  padding:12px 14px;
+  border:1px solid #e4ebf2;
+  border-radius:11px;
+  background:#fbfdff;
+}
+#dashboard .bot-settings-actions{
+  position:sticky;
+  bottom:10px;
+  z-index:4;
+  padding:14px;
+  border:1px solid #dcebf3;
+  border-radius:14px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 8px 24px rgba(17,26,50,.08);
+}
+#dashboard .bot-settings-actions .muted{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#dashboard .bot-settings-preview,
+#dashboard .bot-settings-history{
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
+#dashboard .bot-history-item{min-width:0}
+#dashboard .bot-history-item > div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+  #dashboard .bot-settings-grid,
+  #dashboard .bot-menu-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  #dashboard .bot-settings-section > summary{padding:16px 14px;gap:10px}
+  #dashboard .bot-settings-section > summary strong{font-size:14px}
+  #dashboard .bot-settings-section > summary small{font-size:11px}
+  #dashboard .bot-settings-section > summary > b{font-size:10px;padding:5px 8px}
+  #dashboard .bot-settings-section > .bot-settings-grid,
+  #dashboard .bot-settings-section > .bot-menu-list{padding:14px}
+  #dashboard .bot-menu-item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px}
+  #dashboard .bot-settings-actions{position:static}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .bot-settings-section > summary::after{transition:none}
+}
