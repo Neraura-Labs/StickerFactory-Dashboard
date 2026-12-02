@@ -5,7 +5,7 @@
   const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false };
   const titles = {
     overview: "نظرة عامة", users: "المستخدمون", generations: "عمليات التوليد",
-    reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط"
+    reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط", "bot-settings": "إعدادات البوت"
   };
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
 
@@ -102,7 +102,7 @@
     state.userId = data.user?.id || "";
     state.features = data.features || {};
     const rolePages = {
-      owner: ["overview", "users", "generations", "reports", "publications", "plans", "payments", "providers", "audit"],
+      owner: ["overview", "users", "generations", "reports", "publications", "plans", "payments", "providers", "audit", "bot-settings"],
       admin: ["overview", "users", "generations", "reports", "publications", "plans", "payments", "providers", "audit"],
       support: ["overview", "users", "generations"],
       moderator: ["overview", "reports", "publications"]
@@ -281,6 +281,38 @@
         date(x.created_at)
       ])) + '</section>';
   }
+  async function renderBotSettings() {
+    if (!state.features.bot_settings) throw new Error("إعدادات البوت متاحة لحساب المالك فقط.");
+    const data = await api("/v1/admin/bot-settings");
+    const settings = data.settings || {};
+    const messages = settings.messages || {};
+    const buttons = Array.isArray(settings.menu_buttons) ? settings.menu_buttons : [];
+    const messageField = (key, label, value, maxLength, hint) =>
+      '<label class="bot-setting-field"><span>' + escapeHtml(label) + '</span>' +
+      '<textarea data-bot-message="' + key + '" maxlength="' + maxLength + '" rows="' + (key === "help" ? 10 : 5) + '">' +
+      escapeHtml(value || "") + '</textarea><small>' + escapeHtml(hint) + '</small></label>';
+    const buttonRows = buttons.map(button =>
+      '<div class="bot-menu-item" data-bot-button-id="' + escapeHtml(button.id) + '" data-bot-row="' + Number(button.row || 0) + '">' +
+      '<label class="bot-menu-toggle"><input type="checkbox" data-bot-button-enabled ' + (button.enabled ? "checked" : "") + '><span>مفعّل</span></label>' +
+      '<input type="text" data-bot-button-text maxlength="64" value="' + escapeHtml(button.text || "") + '" aria-label="اسم زر ' + escapeHtml(button.id) + '">' +
+      '<small>الموضع ' + (Number(button.row || 0) + 1) + '</small></div>'
+    ).join("");
+    $("content").innerHTML =
+      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>رسائل البوت</h2>' +
+      '<p>غيّر النصوص الأساسية التي يراها المستخدمون. التغييرات تُطبّق على الرسائل الجديدة بعد الحفظ.</p></div>' +
+      '<span class="bot-version">الإصدار ' + Number(data.version || 0) + '</span></div>' +
+      '<div class="bot-settings-grid">' +
+      messageField("welcome", "رسالة الترحيب /start", messages.welcome, 4096, "تظهر عند بدء المحادثة أو الرجوع للقائمة الرئيسية.") +
+      messageField("help", "رسالة المساعدة /help", messages.help, 4096, "تظهر عند طلب المساعدة من المستخدم.") +
+      messageField("fallback", "رسالة الطلب غير المفهوم", messages.fallback, 1000, "تظهر عندما لا يتعرف البوت على الأمر أو الرسالة.") +
+      '</div></section>' +
+      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
+      '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
+      '<div class="bot-menu-list">' + buttonRows + '</div></section>' +
+      '<div class="bot-settings-actions"><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
+      '<span class="muted">يتم حفظ نسخة سابقة تلقائيًا عند كل تعديل.</span></div>';
+  }
+
   async function navigate(page) {
     if (!titles[page] || state.loading) return;
     state.page = page;
@@ -292,7 +324,7 @@
     try {
       const renderers = {
         overview: renderOverview, users: renderUsers, generations: renderGenerations,
-        reports: renderReports, publications: renderPublications, plans: renderPlans, payments: renderPayments, providers: renderProviders, audit: renderAudit
+        reports: renderReports, publications: renderPublications, plans: renderPlans, payments: renderPayments, providers: renderProviders, audit: renderAudit, "bot-settings": renderBotSettings
       };
       await renderers[page]();
     } catch (error) {
@@ -337,6 +369,46 @@
     }
   });
   $("content").addEventListener("click", async (event) => {
+
+    const botSettingsSave = event.target.closest("[data-save-bot-settings]");
+    if (botSettingsSave) {
+      if (!state.features.bot_settings) {
+        showToast("إعدادات البوت متاحة لحساب المالك فقط.", true);
+        return;
+      }
+      const readMessage = (key) => $("content").querySelector('[data-bot-message="' + key + '"]')?.value || "";
+      const menuButtons = Array.from($("content").querySelectorAll(".bot-menu-item")).map(item => ({
+        id: item.dataset.botButtonId,
+        row: Number(item.dataset.botRow || 0),
+        text: item.querySelector("[data-bot-button-text]")?.value || "",
+        enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
+      }));
+      const payload = {
+        expected_version: Number(botSettingsSave.dataset.version || 0),
+        welcome_text: readMessage("welcome"),
+        help_text: readMessage("help"),
+        fallback_text: readMessage("fallback"),
+        menu_buttons: menuButtons
+      };
+      if (!payload.welcome_text.trim() || !payload.help_text.trim() || !payload.fallback_text.trim() ||
+          menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled)) {
+        showToast("اكتب الرسائل وأسماء الأزرار، واترك زرًا واحدًا على الأقل مفعّلًا.", true);
+        return;
+      }
+      botSettingsSave.disabled = true;
+      try {
+        const saved = await api("/v1/admin/bot-settings", {
+          method: "PUT",
+          body: JSON.stringify(payload)
+        });
+        showToast("تم حفظ إعدادات البوت ونشرها. الإصدار " + saved.version + ".");
+        await navigate("bot-settings");
+      } catch (error) {
+        showToast(error.message, true);
+        botSettingsSave.disabled = false;
+      }
+      return;
+    }
 
     const topupReview = event.target.closest("[data-topup-review]");
     if (topupReview) {
