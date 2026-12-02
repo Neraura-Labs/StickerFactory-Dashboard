@@ -309,8 +309,8 @@
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
       '<div class="bot-menu-list">' + buttonRows + '</div></section>' +
-      '<div class="bot-settings-actions"><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
-      '<span class="muted">يتم حفظ نسخة سابقة تلقائيًا عند كل تعديل.</span></div>';
+      '<div class="bot-settings-actions"><button class="secondary-button" data-preview-bot-settings>معاينة التغييرات</button><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
+      '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>';
   }
 
   async function navigate(page) {
@@ -369,6 +369,27 @@
     }
   });
   $("content").addEventListener("click", async (event) => {
+
+    const botSettingsPreview = event.target.closest("[data-preview-bot-settings]");
+    if (botSettingsPreview) {
+      const readMessage = (key) => $("content").querySelector('[data-bot-message="' + key + '"]')?.value || "";
+      const messages = { welcome: readMessage("welcome"), help: readMessage("help"), fallback: readMessage("fallback") };
+      const buttons = Array.from($("content").querySelectorAll(".bot-menu-item")).map(item => ({
+        text: item.querySelector("[data-bot-button-text]")?.value || "",
+        enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
+      })).filter(item => item.enabled);
+      const preview = $("content").querySelector("[data-bot-settings-preview]");
+      preview.innerHTML =
+        '<div class="panel-heading"><div><h2>معاينة قبل النشر</h2><p>عرض محلي للتغييرات الحالية؛ لم يتم حفظها أو إرسالها للمستخدمين.</p></div></div>' +
+        '<div class="bot-preview-message"><strong>رسالة الترحيب</strong><p>' + escapeHtml(messages.welcome).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة المساعدة</strong><p>' + escapeHtml(messages.help).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-message"><strong>الرسالة الافتراضية</strong><p>' + escapeHtml(messages.fallback).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
+        buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>';
+      preview.hidden = false;
+      preview.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
 
     const botSettingsSave = event.target.closest("[data-save-bot-settings]");
     if (botSettingsSave) {
