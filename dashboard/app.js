@@ -467,16 +467,6 @@
         library_empty: readMessage("library_empty"),
         public_library_empty: readMessage("public_library_empty"),
         templates_empty: readMessage("templates_empty")
-        callback_create_ack: readMessage("callback_create_ack"),
-        callback_help_ack: readMessage("callback_help_ack"),
-        callback_page_loading: readMessage("callback_page_loading"),
-        callback_invalid_page: readMessage("callback_invalid_page"),
-        callback_template_unavailable: readMessage("callback_template_unavailable"),
-        callback_template_needs_inputs: readMessage("callback_template_needs_inputs"),
-        callback_template_started: readMessage("callback_template_started"),
-        callback_template_failed: readMessage("callback_template_failed"),
-        callback_notification_read: readMessage("callback_notification_read"),
-        callback_notification_read_error: readMessage("callback_notification_read_error")
       };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
@@ -676,7 +666,7 @@
         callback_notification_read_error: readMessage("callback_notification_read_error"),
         library_empty: readMessage("library_empty"),
         public_library_empty: readMessage("public_library_empty"),
-        templates_empty: readMessage("templates_empty")
+        templates_empty: readMessage("templates_empty"),
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
