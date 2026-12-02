@@ -754,8 +754,8 @@
           !payload.audio_delete_error.trim() || !payload.balance_error.trim() ||
           !payload.transfer_invalid.trim() || !payload.transfer_submit_error.trim() ||
           Object.values(payload.custom_messages).some(value => !String(value).trim()) ||
-          menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled) ||
-          payload.help_buttons.some(item => !item.text.trim()) || !payload.help_buttons.some(item => item.enabled) ||
+          menuButtons.some(item => !item.text.trim() || !Number.isInteger(item.row) || item.row < 0 || item.row > 6 || !Number.isInteger(item.order) || item.order < 0 || item.order > 20) || !menuButtons.some(item => item.enabled) ||
+          payload.help_buttons.some(item => !item.text.trim() || !Number.isInteger(item.row) || item.row < 0 || item.row > 6 || !Number.isInteger(item.order) || item.order < 0 || item.order > 20) || !payload.help_buttons.some(item => item.enabled) ||
           payload.commands.some(item => !item.description.trim()) || !payload.commands.some(item => item.enabled)) {
         showToast("اكتب كل الرسائل وأسماء الأزرار، واترك زرًا واحدًا على الأقل مفعّلًا.", true);
         return;
