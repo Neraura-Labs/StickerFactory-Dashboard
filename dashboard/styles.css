@@ -103,6 +103,28 @@
 }
 #dashboard .action-buttons button:hover{border-color:#229ED9}
 #dashboard .secondary-button,
+
+#dashboard .user-search-form{
+  display:flex;align-items:end;gap:10px;flex-wrap:wrap;
+  padding:14px 0 18px;margin-bottom:12px;border-bottom:1px solid var(--line)
+}
+#dashboard .user-search-form label{font-size:11px;font-weight:700;color:var(--navy);display:block}
+#dashboard .user-search-form input{
+  min-width:min(100%,320px);height:39px;padding:0 12px;border:1px solid var(--line);
+  border-radius:8px;background:#fff;color:var(--navy);outline:none
+}
+#dashboard .user-search-form input:focus{border-color:#229ED9;box-shadow:0 0 0 3px rgba(34,158,217,.12)}
+#dashboard .user-search-form .secondary-button{height:39px;margin:0;padding:0 18px}
+#dashboard .clear-user-search{
+  height:39px;padding:0 13px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;color:var(--muted);font:inherit;font-size:11px
+}
+@media(max-width:520px){
+  #dashboard .user-search-form{align-items:stretch}
+  #dashboard .user-search-form label{width:100%}
+  #dashboard .user-search-form input{flex:1;min-width:0;width:100%}
+}
+
 #dashboard .credit-action{
   background:#e7f6fc;
   border-color:#c5e8f6;
