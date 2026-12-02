@@ -474,8 +474,10 @@
         menu_buttons: menuButtons
       };
       if (!payload.welcome_text.trim() || !payload.help_text.trim() || !payload.fallback_text.trim() ||
+          !payload.create_prompt.trim() || !payload.support_available.trim() ||
+          !payload.support_unavailable.trim() || !payload.confirm_instructions.trim() ||
           menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled)) {
-        showToast("اكتب الرسائل وأسماء الأزرار، واترك زرًا واحدًا على الأقل مفعّلًا.", true);
+        showToast("اكتب كل الرسائل وأسماء الأزرار، واترك زرًا واحدًا على الأقل مفعّلًا.", true);
         return;
       }
       botSettingsSave.disabled = true;
