@@ -289,6 +289,7 @@
     const messages = settings.messages || {};
     const buttons = Array.isArray(settings.menu_buttons) ? settings.menu_buttons : [];
     const helpButtons = Array.isArray(settings.help_buttons) ? settings.help_buttons : [];
+    const commands = Array.isArray(settings.commands) ? settings.commands : [];
     const messageField = (key, label, value, maxLength, hint) =>
       '<label class="bot-setting-field"><span>' + escapeHtml(label) + '</span>' +
       '<textarea data-bot-message="' + key + '" maxlength="' + maxLength + '" rows="' + (key === "help" ? 10 : 5) + '">' +
@@ -298,6 +299,13 @@
       '<label class="bot-menu-toggle"><input type="checkbox" data-bot-button-enabled ' + (button.enabled ? "checked" : "") + '><span>مفعّل</span></label>' +
       '<input type="text" data-bot-button-text maxlength="64" value="' + escapeHtml(button.text || "") + '" aria-label="اسم زر ' + escapeHtml(button.id) + '">' +
       '<small>الموضع ' + (Number(button.row || 0) + 1) + '</small></div>'
+    ).join("");
+    const commandRows = commands.map(command =>
+      '<div class="bot-menu-item bot-command-item" data-bot-command-id="' + escapeHtml(command.id) + '">' +
+      '<label class="bot-menu-toggle"><input type="checkbox" data-bot-command-enabled ' + (command.enabled ? "checked" : "") + '><span>مفعّل</span></label>' +
+      '<strong>/' + escapeHtml(command.id) + '</strong>' +
+      '<input type="text" data-bot-command-description maxlength="256" value="' + escapeHtml(command.description || "") + '" aria-label="وصف الأمر ' + escapeHtml(command.id) + '">' +
+      '</div>'
     ).join("");
     const helpButtonRows = helpButtons.map(button =>
       '<div class="bot-menu-item bot-help-menu-item" data-bot-help-button-id="' + escapeHtml(button.id) + '" data-bot-help-row="' + Number(button.row || 0) + '">' +
@@ -329,6 +337,9 @@
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار قائمة المساعدة</h2>' +
       '<p>تحكم في أزرار زيادة الرصيد وتأكيد التحويل وعرض الرصيد والتواصل مع الدعم.</p></div></div>' +
       '<div class="bot-menu-list">' + helpButtonRows + '</div></section>' +
+      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أوامر Telegram وأوصافها</h2>' +
+      '<p>عدّل الوصف الذي يظهر في قائمة أوامر تيليجرام، أو أخفِ الأوامر التي لا تريد عرضها. لا يتم تغيير وظائف الأوامر نفسها.</p></div></div>' +
+      '<div class="bot-menu-list bot-command-list">' + commandRows + '</div></section>' +
       '<div class="bot-settings-actions"><button class="secondary-button" data-preview-bot-settings>معاينة التغييرات</button><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
       '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>' +
       '<section class="panel bot-settings-history"><div class="panel-heading"><div><h2>سجل الإصدارات</h2><p>تقدر تراجع الإصدارات السابقة وتستعيد إعداداتها. الاستعادة تنشئ إصدارًا جديدًا ولا تمسح السجل.</p></div></div>' +
@@ -475,6 +486,9 @@
             })),
             help_buttons: (settings.help_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
+            })),
+            commands: (settings.commands || []).map(item => ({
+              id: item.id, description: item.description || "", enabled: !!item.enabled
             }))
           })
         });
@@ -520,6 +534,11 @@
           row: Number(item.dataset.botHelpRow || 0),
           text: item.querySelector("[data-bot-help-button-text]")?.value || "",
           enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
+        })),
+        commands: Array.from($("content").querySelectorAll(".bot-command-item")).map(item => ({
+          id: item.dataset.botCommandId,
+          description: item.querySelector("[data-bot-command-description]")?.value || "",
+          enabled: !!item.querySelector("[data-bot-command-enabled]")?.checked
         }))
       };
       if (!payload.welcome_text.trim() || !payload.help_text.trim() || !payload.fallback_text.trim() ||
@@ -528,7 +547,8 @@
           !payload.generation_started.trim() || !payload.generation_duplicate.trim() ||
           !payload.generation_waiting.trim() || !payload.loading.trim() || !payload.service_unavailable.trim() ||
           menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled) ||
-          payload.help_buttons.some(item => !item.text.trim()) || !payload.help_buttons.some(item => item.enabled)) {
+          payload.help_buttons.some(item => !item.text.trim()) || !payload.help_buttons.some(item => item.enabled) ||
+          payload.commands.some(item => !item.description.trim()) || !payload.commands.some(item => item.enabled)) {
         showToast("اكتب كل الرسائل وأسماء الأزرار، واترك زرًا واحدًا على الأقل مفعّلًا.", true);
         return;
       }
@@ -538,7 +558,9 @@
           method: "PUT",
           body: JSON.stringify(payload)
         });
-        showToast("تم حفظ إعدادات البوت ونشرها. الإصدار " + saved.version + ".");
+        showToast(saved.telegram_commands_synced === false
+          ? "تم حفظ الإعدادات، لكن تيليجرام لم يؤكد تحديث قائمة الأوامر. ستتم المحاولة مجددًا عند تشغيل السيرفر."
+          : "تم حفظ إعدادات البوت ونشرها. الإصدار " + saved.version + ".");
         await navigate("bot-settings");
       } catch (error) {
         showToast(error.message, true);
