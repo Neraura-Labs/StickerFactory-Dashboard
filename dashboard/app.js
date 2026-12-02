@@ -8,6 +8,7 @@
     reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط", "bot-settings": "إعدادات البوت"
   };
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
+  const extraBotMessageFields = [["audio_conversion_unavailable","تعذر تحويل الصوت"],["audio_saved_instructions","تعليمات استخدام التسجيل المحفوظ"],["audio_save_error","فشل حفظ التسجيل"],["sticker_unavailable","إنشاء الاستيكرات غير متاح"],["sticker_prompt","تعليمات وصف الاستيكر"],["animated_unavailable","الاستيكرات المتحركة غير متاحة"],["animated_prompt","تعليمات وصف الحركة"],["audio_delete_unavailable","إدارة التسجيلات غير متاحة"],["audio_delete_usage","طريقة حذف التسجيل"],["audio_delete_success","نجاح حذف التسجيل"],["audio_delete_missing","التسجيل غير موجود"],["voice_conversion_unavailable","تحويل الصوت غير متاح"],["voice_conversion_prompt","تعليمات تحويل الصوت"],["voice_conversion_invalid","بيانات تحويل الصوت غير صحيحة"],["speech_unavailable","إنشاء الصوت غير متاح"],["speech_prompt","تعليمات تحويل النص لصوت"],["sfx_unavailable","المؤثرات الصوتية غير متاحة"],["sfx_invalid_prefix","مقدمة خطأ إعداد المؤثر"],["template_usage","طريقة استخدام القالب"],["template_inputs_invalid","صيغة مدخلات القالب غير صحيحة"],["template_run_error_prefix","مقدمة خطأ تشغيل القالب"],["confirm_usage","طريقة تأكيد التحويل"],["confirm_unavailable","تأكيد التحويل غير متاح"],["topup_unavailable","الشحن غير متاح"],["support_prompt","تعليمات التواصل مع الدعم"],["support_missing","الدعم غير متاح"],["balance_unavailable","عرض الرصيد غير متاح"],["new_character_unavailable","إنشاء شخصية غير متاح"],["notifications_empty","لا توجد إشعارات"],["templates_unavailable","القوالب غير متاحة"],["templates_intro","مقدمة قائمة القوالب"],["library_page_empty","صفحة المكتبة فارغة"],["character_creation_unavailable","إنشاء الشخصيات غير متاح"],["character_start_error","فشل بدء إنشاء الشخصية"],["character_start_prompt","بداية إنشاء الشخصية"],["characters_empty","قائمة الشخصيات فارغة"],["callback_notifications_unavailable","الإشعارات غير متاحة"],["callback_publish_unavailable","النشر غير متاح"],["callback_publish_success","نجاح طلب النشر"],["callback_publish_error","فشل طلب النشر"],["callback_withdraw_success","نجاح سحب المشاركة"],["callback_withdraw_error","فشل سحب المشاركة"],["callback_library_unavailable","المكتبة غير متاحة"],["callback_library_saved","نجاح حفظ الاستيكر"],["callback_library_already_saved","الاستيكر محفوظ بالفعل"],["callback_library_save_error","فشل حفظ الاستيكر"],["callback_likes_unavailable","الإعجابات غير متاحة"],["callback_like_success","نجاح تسجيل الإعجاب"],["callback_like_error","فشل تسجيل الإعجاب"],["callback_topup_choose","اختيار باقة الشحن"],["callback_confirm_instructions","تأكيد تعليمات التحويل"],["callback_balance_loading","تحميل الرصيد"],["callback_support","التواصل مع الدعم"],["callback_topup_unavailable","الشحن غير متاح"],["callback_payment_method_choose","اختيار وسيلة التحويل"],["callback_topup_invalid","طلب الشحن غير صالح"],["callback_payment_method_disabled","وسيلة الدفع غير مفعلة"],["callback_payment_method_unavailable","وسيلة التحويل غير متاحة"],["callback_transfer_created","نجاح إنشاء طلب التحويل"],["callback_transfer_create_error","فشل إنشاء طلب التحويل"],["callback_character_loading","تحميل الشخصيات"],["callback_character_default_disabled","اختيار الشخصية غير مفعل"],["callback_character_unavailable","الشخصيات غير متاحة"],["callback_character_selected","نجاح اختيار الشخصية"],["callback_character_select_error","فشل اختيار الشخصية"],["callback_character_create","بدء إنشاء الشخصية"],["callback_character_create_unavailable","إنشاء الشخصية غير متاح"]];
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -357,6 +358,7 @@
       messageField("library_empty", "مكتبتي فارغة", messages.library_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
       messageField("public_library_empty", "المكتبة العامة فارغة", messages.public_library_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
       messageField("templates_empty", "لا توجد قوالب منشورة", messages.templates_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
+      extraBotMessageFields.map(([key, label]) => messageField(key, label, messages[key], 1000, "نص قابل للتعديل من إعدادات البوت.")).join("") +
       '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
@@ -467,7 +469,8 @@
         callback_notification_read_error: readMessage("callback_notification_read_error"),
         library_empty: readMessage("library_empty"),
         public_library_empty: readMessage("public_library_empty"),
-        templates_empty: readMessage("templates_empty")
+        templates_empty: readMessage("templates_empty"),
+        ...Object.fromEntries(extraBotMessageFields.map(([key]) => [key, readMessage(key)]))
       };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
@@ -524,6 +527,7 @@
         '<div class="bot-preview-message"><strong>مكتبتي فارغة</strong><p>' + escapeHtml(messages.library_empty) + '</p></div>' +
         '<div class="bot-preview-message"><strong>المكتبة العامة فارغة</strong><p>' + escapeHtml(messages.public_library_empty) + '</p></div>' +
         '<div class="bot-preview-message"><strong>لا توجد قوالب منشورة</strong><p>' + escapeHtml(messages.templates_empty) + '</p></div>' +
+        extraBotMessageFields.map(([key, label]) => '<div class="bot-preview-message"><strong>' + escapeHtml(label) + '</strong><p>' + escapeHtml(messages[key]).replace(/\\n/g, "<br>") + '</p></div>').join("") +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
@@ -594,6 +598,7 @@
             library_empty: messages.library_empty || "",
             public_library_empty: messages.public_library_empty || "",
             templates_empty: messages.templates_empty || "",
+            custom_messages: Object.fromEntries(extraBotMessageFields.map(([key]) => [key, messages[key] || ""])),
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
@@ -668,6 +673,7 @@
         library_empty: readMessage("library_empty"),
         public_library_empty: readMessage("public_library_empty"),
         templates_empty: readMessage("templates_empty"),
+        custom_messages: Object.fromEntries(extraBotMessageFields.map(([key]) => [key, readMessage(key)])),
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
@@ -689,6 +695,7 @@
           !payload.templates_load_error.trim() || !payload.topup_load_error.trim() ||
           !payload.audio_delete_error.trim() || !payload.balance_error.trim() ||
           !payload.transfer_invalid.trim() || !payload.transfer_submit_error.trim() ||
+          Object.values(payload.custom_messages).some(value => !String(value).trim()) ||
           menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled) ||
           payload.help_buttons.some(item => !item.text.trim()) || !payload.help_buttons.some(item => item.enabled) ||
           payload.commands.some(item => !item.description.trim()) || !payload.commands.some(item => item.enabled)) {
