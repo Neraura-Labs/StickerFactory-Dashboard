@@ -113,7 +113,7 @@
   min-width:min(100%,320px);height:39px;padding:0 12px;border:1px solid var(--line);
   border-radius:8px;background:#fff;color:var(--navy);outline:none
 }
-#dashboard .user-search-form input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7040f51a}
+#dashboard .user-search-form input:focus{border-color:#229ED9;box-shadow:0 0 0 3px rgba(34,158,217,.12)}
 #dashboard .user-search-form .secondary-button{height:39px;margin:0;padding:0 18px}
 #dashboard .clear-user-search{
   height:39px;padding:0 13px;border:1px solid var(--line);border-radius:8px;
