@@ -302,7 +302,8 @@
       '<div class="bot-menu-item" data-bot-button-id="' + escapeHtml(button.id) + '" data-bot-row="' + Number(button.row || 0) + '">' +
       '<label class="bot-menu-toggle"><input type="checkbox" data-bot-button-enabled ' + (button.enabled ? "checked" : "") + '><span>مفعّل</span></label>' +
       '<input type="text" data-bot-button-text maxlength="64" value="' + escapeHtml(button.text || "") + '" aria-label="اسم زر ' + escapeHtml(button.id) + '">' +
-      '<small>الموضع ' + (Number(button.row || 0) + 1) + '</small></div>'
+      '<label>الصف <input type="number" min="0" max="6" data-bot-button-row value="' + Number(button.row || 0) + '"></label>' +
+      '<label>الترتيب <input type="number" min="0" max="20" data-bot-button-order value="' + Number(button.order || 0) + '"></label></div>'
     ).join("");
     const commandRows = commands.map(command =>
       '<div class="bot-menu-item bot-command-item" data-bot-command-id="' + escapeHtml(command.id) + '">' +
@@ -315,7 +316,8 @@
       '<div class="bot-menu-item bot-help-menu-item" data-bot-help-button-id="' + escapeHtml(button.id) + '" data-bot-help-row="' + Number(button.row || 0) + '">' +
       '<label class="bot-menu-toggle"><input type="checkbox" data-bot-help-button-enabled ' + (button.enabled ? "checked" : "") + '><span>مفعّل</span></label>' +
       '<input type="text" data-bot-help-button-text maxlength="64" value="' + escapeHtml(button.text || "") + '" aria-label="اسم زر المساعدة ' + escapeHtml(button.id) + '">' +
-      '<small>الموضع ' + (Number(button.row || 0) + 1) + '</small></div>'
+      '<label>الصف <input type="number" min="0" max="6" data-bot-help-button-row value="' + Number(button.row || 0) + '"></label>' +
+      '<label>الترتيب <input type="number" min="0" max="20" data-bot-help-button-order value="' + Number(button.order || 0) + '"></label></div>'
     ).join("");
     $("content").innerHTML =
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>رسائل البوت</h2>' +
@@ -487,12 +489,16 @@
       };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item[data-bot-button-id]")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
+        row: Number(item.querySelector("[data-bot-button-row]")?.value || 0),
+        order: Number(item.querySelector("[data-bot-button-order]")?.value || 0),
         enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
-      })).filter(item => item.enabled);
+      })).filter(item => item.enabled).sort((a, b) => a.row - b.row || a.order - b.order);
       const helpPreviewButtons = Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
         text: item.querySelector("[data-bot-help-button-text]")?.value || "",
+        row: Number(item.querySelector("[data-bot-help-button-row]")?.value || 0),
+        order: Number(item.querySelector("[data-bot-help-button-order]")?.value || 0),
         enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
-      })).filter(item => item.enabled);
+      })).filter(item => item.enabled).sort((a, b) => a.row - b.row || a.order - b.order);
       const commandPreview = Array.from($("content").querySelectorAll(".bot-command-item")).map(item => ({
         id: item.dataset.botCommandId,
         description: item.querySelector("[data-bot-command-description]")?.value || "",
@@ -630,18 +636,20 @@
                 : document.querySelector('[data-bot-feature="' + key + '"]')?.checked !== false
             ])),
             menu_buttons: (Array.isArray(settings.menu_buttons) && settings.menu_buttons.length ? settings.menu_buttons : Array.from(document.querySelectorAll(".bot-menu-item[data-bot-button-id]")).map(item => ({
-              id: item.dataset.botButtonId, row: Number(item.dataset.botRow || 0),
+              id: item.dataset.botButtonId, row: Number(item.querySelector("[data-bot-button-row]")?.value || item.dataset.botRow || 0),
+              order: Number(item.querySelector("[data-bot-button-order]")?.value || 0),
               text: item.querySelector("[data-bot-button-text]")?.value || "",
               enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
             }))).map(item => ({
-              id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
+              id: item.id, row: Number(item.row || 0), order: Number(item.order || 0), text: item.text || "", enabled: !!item.enabled
             })),
             help_buttons: (Array.isArray(settings.help_buttons) && settings.help_buttons.length ? settings.help_buttons : Array.from(document.querySelectorAll(".bot-help-menu-item")).map(item => ({
-              id: item.dataset.botHelpButtonId, row: Number(item.dataset.botHelpRow || 0),
+              id: item.dataset.botHelpButtonId, row: Number(item.querySelector("[data-bot-help-button-row]")?.value || item.dataset.botHelpRow || 0),
+              order: Number(item.querySelector("[data-bot-help-button-order]")?.value || 0),
               text: item.querySelector("[data-bot-help-button-text]")?.value || "",
               enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
             }))).map(item => ({
-              id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
+              id: item.id, row: Number(item.row || 0), order: Number(item.order || 0), text: item.text || "", enabled: !!item.enabled
             })),
             commands: (Array.isArray(settings.commands) && settings.commands.length ? settings.commands : Array.from(document.querySelectorAll(".bot-command-item")).map(item => ({
               id: item.dataset.botCommandId,
@@ -670,7 +678,8 @@
       const readMessage = (key) => $("content").querySelector('[data-bot-message="' + key + '"]')?.value || "";
       const menuButtons = Array.from($("content").querySelectorAll(".bot-menu-item[data-bot-button-id]")).map(item => ({
         id: item.dataset.botButtonId,
-        row: Number(item.dataset.botRow || 0),
+        row: Number(item.querySelector("[data-bot-button-row]")?.value || item.dataset.botRow || 0),
+        order: Number(item.querySelector("[data-bot-button-order]")?.value || 0),
         text: item.querySelector("[data-bot-button-text]")?.value || "",
         enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
       }));
@@ -725,7 +734,8 @@
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
-          row: Number(item.dataset.botHelpRow || 0),
+          row: Number(item.querySelector("[data-bot-help-button-row]")?.value || item.dataset.botHelpRow || 0),
+          order: Number(item.querySelector("[data-bot-help-button-order]")?.value || 0),
           text: item.querySelector("[data-bot-help-button-text]")?.value || "",
           enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
         })),
