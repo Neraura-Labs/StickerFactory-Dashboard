@@ -17,7 +17,7 @@
     button_like_label: 54, button_page_previous: 64, button_page_next: 64,
     button_explore_public: 64, button_open_library: 64, button_back: 64,
     button_template_main: 64, button_character_new: 64,
-    button_notifications_refresh: 64, button_support_open: 64
+    button_notifications_refresh: 64, button_support_open: 64, topup_package_label: 64
   };
 
   function escapeHtml(value) {
