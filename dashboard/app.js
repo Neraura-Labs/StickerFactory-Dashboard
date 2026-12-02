@@ -291,6 +291,7 @@
     const buttons = Array.isArray(settings.menu_buttons) ? settings.menu_buttons : [];
     const helpButtons = Array.isArray(settings.help_buttons) ? settings.help_buttons : [];
     const commands = Array.isArray(settings.commands) ? settings.commands : [];
+    const interaction = settings.interaction || {};
     const messageField = (key, label, value, maxLength, hint) =>
       '<label class="bot-setting-field"><span>' + escapeHtml(label) + '</span>' +
       '<textarea data-bot-message="' + key + '" maxlength="' + maxLength + '" rows="' + (key === "help" ? 10 : 5) + '">' +
@@ -369,6 +370,12 @@
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أوامر Telegram وأوصافها</h2>' +
       '<p>عدّل الوصف الذي يظهر في قائمة أوامر تيليجرام، أو أخفِ الأوامر التي لا تريد عرضها. لا يتم تغيير وظائف الأوامر نفسها.</p></div></div>' +
       '<div class="bot-menu-list bot-command-list">' + commandRows + '</div></section>' +
+      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>سلوك الرسائل والتنقل</h2><p>اختار طريقة عرض ردود البوت عند الرسائل والأزرار.</p></div></div>' +
+      '<div class="bot-menu-list">' +
+      '<label class="bot-menu-toggle"><input type="checkbox" data-bot-interaction="reply_to_user_messages" ' + (interaction.reply_to_user_messages !== false ? "checked" : "") + '><span>الرد على رسالة المستخدم بدل إرسال رسالة منفصلة</span></label>' +
+      '<label class="bot-menu-toggle"><input type="checkbox" data-bot-interaction="edit_callback_message" ' + (interaction.edit_callback_message !== false ? "checked" : "") + '><span>تعديل رسالة القائمة عند الضغط على الأزرار بدل إرسال رسالة جديدة</span></label>' +
+      '<label class="bot-menu-toggle"><input type="checkbox" data-bot-interaction="callback_back_button" ' + (interaction.callback_back_button !== false ? "checked" : "") + '><span>إظهار زر الرجوع في شاشات الأزرار</span></label>' +
+      '</div></section>' +
       '<div class="bot-settings-actions"><button class="secondary-button" data-preview-bot-settings>معاينة التغييرات</button><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
       '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>' +
       '<section class="panel bot-settings-history"><div class="panel-heading"><div><h2>سجل الإصدارات</h2><p>تقدر تراجع الإصدارات السابقة وتستعيد إعداداتها. الاستعادة تنشئ إصدارًا جديدًا ولا تمسح السجل.</p></div></div>' +
@@ -533,7 +540,11 @@
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
         helpPreviewButtons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-message"><strong>أوامر Telegram الظاهرة</strong><ul>' +
-        commandPreview.map(item => '<li>/' + escapeHtml(item.id) + ' — ' + escapeHtml(item.description) + '</li>').join("") + '</ul></div>';
+        commandPreview.map(item => '<li>/' + escapeHtml(item.id) + ' — ' + escapeHtml(item.description) + '</li>').join("") + '</ul></div>' +
+        '<div class="bot-preview-message"><strong>سلوك الرسائل</strong><p>' +
+        ($("content").querySelector('[data-bot-interaction="reply_to_user_messages"]')?.checked ? "الرد على رسالة المستخدم" : "إرسال رسالة منفصلة") + " · " +
+        ($("content").querySelector('[data-bot-interaction="edit_callback_message"]')?.checked ? "تعديل رسالة القائمة" : "إرسال رسالة جديدة عند الضغط") + " · " +
+        ($("content").querySelector('[data-bot-interaction="callback_back_button"]')?.checked ? "زر الرجوع ظاهر" : "زر الرجوع مخفي") + '</p></div>';
       preview.hidden = false;
       preview.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
@@ -599,6 +610,9 @@
             public_library_empty: messages.public_library_empty || "",
             templates_empty: messages.templates_empty || "",
             custom_messages: Object.fromEntries(extraBotMessageFields.map(([key]) => [key, messages[key] || ""])),
+            reply_to_user_messages: settings.interaction?.reply_to_user_messages !== false,
+            edit_callback_message: settings.interaction?.edit_callback_message !== false,
+            callback_back_button: settings.interaction?.callback_back_button !== false,
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
@@ -674,6 +688,9 @@
         public_library_empty: readMessage("public_library_empty"),
         templates_empty: readMessage("templates_empty"),
         custom_messages: Object.fromEntries(extraBotMessageFields.map(([key]) => [key, readMessage(key)])),
+        reply_to_user_messages: !!$("content").querySelector('[data-bot-interaction="reply_to_user_messages"]')?.checked,
+        edit_callback_message: !!$("content").querySelector('[data-bot-interaction="edit_callback_message"]')?.checked,
+        callback_back_button: !!$("content").querySelector('[data-bot-interaction="callback_back_button"]')?.checked,
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
