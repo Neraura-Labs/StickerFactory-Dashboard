@@ -804,3 +804,73 @@ body.sidebar-drawer-open{overflow:hidden}
   #dashboard .content-area.bot-settings-page .bot-settings-actions button{width:100%}
   #dashboard .content-area.bot-settings-page .bot-history-item{align-items:stretch;flex-direction:column}
 }
+
+
+/* Premium logout confirmation modal — dashboard palette */
+body.logout-modal-open{overflow:hidden}
+#logout-confirmation.logout-confirmation{
+  position:fixed;inset:0;z-index:3000;display:grid;place-items:center;
+  padding:22px;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .22s ease,visibility .22s ease;
+}
+#logout-confirmation.logout-confirmation.is-visible{
+  opacity:1;visibility:visible;pointer-events:auto;
+}
+#logout-confirmation .logout-confirmation__backdrop{
+  position:absolute;inset:0;background:rgba(12,22,43,.58);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+}
+#logout-confirmation .logout-confirmation__dialog{
+  position:relative;width:min(100%,430px);padding:34px 30px 27px;
+  border:1px solid rgba(255,255,255,.8);border-radius:22px;
+  background:linear-gradient(160deg,#fff 0%,#f8fcff 100%);
+  box-shadow:0 28px 90px rgba(8,24,48,.28);
+  text-align:center;outline:none;
+  transform:translateY(14px) scale(.98);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1);
+}
+#logout-confirmation.is-visible .logout-confirmation__dialog{transform:translateY(0) scale(1)}
+#logout-confirmation .logout-confirmation__icon{
+  width:64px;height:64px;margin:0 auto 19px;border-radius:20px;
+  display:grid;place-items:center;color:#229ED9;
+  background:linear-gradient(145deg,#eaf7fd,#d9f0fb);
+  border:1px solid #d3ebf7;box-shadow:0 8px 22px rgba(34,158,217,.12);
+}
+#logout-confirmation .logout-confirmation__icon svg{width:29px;height:29px}
+#logout-confirmation .logout-confirmation__dialog h2{
+  margin:0;color:#111A32;font-size:20px;font-weight:800;line-height:1.6;
+}
+#logout-confirmation .logout-confirmation__dialog p{
+  margin:10px 0 25px;color:#718096;font-size:13px;line-height:1.9;
+}
+#logout-confirmation .logout-confirmation__actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+#logout-confirmation .logout-confirmation__actions button{
+  min-height:46px;padding:10px 13px;border-radius:11px;
+  font:inherit;font-size:12px;font-weight:800;transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+#logout-confirmation .logout-confirmation__actions button:hover{transform:translateY(-1px)}
+#logout-confirmation .logout-confirmation__cancel{
+  border:1px solid #dce7ef;background:#fff;color:#34445d;
+}
+#logout-confirmation .logout-confirmation__cancel:hover{background:#f3f8fb}
+#logout-confirmation .logout-confirmation__confirm{
+  border:1px solid #168bc4;background:#229ED9;color:#fff;
+  box-shadow:0 7px 17px rgba(34,158,217,.2);
+}
+#logout-confirmation .logout-confirmation__confirm:hover{background:#168bc4}
+#logout-confirmation .logout-confirmation__actions button:focus-visible{
+  outline:3px solid rgba(34,158,217,.3);outline-offset:3px;
+}
+#logout-confirmation .logout-confirmation__actions button:disabled{opacity:.7;cursor:wait;transform:none}
+@media(max-width:480px){
+  #logout-confirmation{padding:16px}
+  #logout-confirmation .logout-confirmation__dialog{padding:29px 20px 22px;border-radius:19px}
+  #logout-confirmation .logout-confirmation__dialog h2{font-size:18px}
+  #logout-confirmation .logout-confirmation__actions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  #logout-confirmation,#logout-confirmation .logout-confirmation__dialog,
+  #logout-confirmation .logout-confirmation__actions button{transition:none!important}
+}

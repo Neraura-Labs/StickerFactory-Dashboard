@@ -438,7 +438,53 @@
       state.loading = false;
     }
   }
-  async function logout() {
+  function closeLogoutConfirmation() {
+    const modal = $("logout-confirmation");
+    if (!modal) return;
+    modal.classList.remove("is-visible");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("logout-modal-open");
+    $("logout-button")?.focus();
+  }
+
+  function showLogoutConfirmation() {
+    let modal = $("logout-confirmation");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "logout-confirmation";
+      modal.className = "logout-confirmation";
+      modal.setAttribute("aria-hidden", "true");
+      modal.innerHTML = `
+        <div class="logout-confirmation__backdrop" data-dismiss-logout></div>
+        <section class="logout-confirmation__dialog" role="dialog" aria-modal="true" aria-labelledby="logout-confirmation-title" aria-describedby="logout-confirmation-description" tabindex="-1">
+          <div class="logout-confirmation__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M10 17l5-5-5-5M15 12H3M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 id="logout-confirmation-title">هل تريد تسجيل الخروج فعلاً؟</h2>
+          <p id="logout-confirmation-description">ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى لوحة التحكم.</p>
+          <div class="logout-confirmation__actions">
+            <button type="button" class="logout-confirmation__cancel" data-dismiss-logout>لا، البقاء</button>
+            <button type="button" class="logout-confirmation__confirm" id="confirm-logout-button">موافق، تسجيل الخروج</button>
+          </div>
+        </section>`;
+      document.body.appendChild(modal);
+      modal.querySelectorAll("[data-dismiss-logout]").forEach(button => {
+        button.addEventListener("click", closeLogoutConfirmation);
+      });
+      $("confirm-logout-button").addEventListener("click", performLogout);
+    }
+    modal.classList.add("is-visible");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("logout-modal-open");
+    window.requestAnimationFrame(() => modal.querySelector(".logout-confirmation__dialog")?.focus());
+  }
+
+  async function performLogout() {
+    const confirmButton = $("confirm-logout-button");
+    if (confirmButton) {
+      confirmButton.disabled = true;
+      confirmButton.textContent = "جارٍ تسجيل الخروج…";
+    }
     try {
       if (state.accessToken && apiBase) await api("/v1/auth/logout", { method: "POST" });
     } catch (_) {}
@@ -1087,7 +1133,19 @@
     if (button) navigate(button.dataset.go);
   });
   $("refresh-button").addEventListener("click", () => navigate(state.page));
-  $("logout-button").addEventListener("click", logout);
+  $("logout-button").addEventListener("click", showLogoutConfirmation);
+  document.addEventListener("keydown", event => {
+    const modal = $("logout-confirmation");
+    if (!modal?.classList.contains("is-visible")) return;
+    if (event.key === "Escape") closeLogoutConfirmation();
+    if (event.key === "Tab") {
+      const focusable = [...modal.querySelectorAll("button:not(:disabled)")];
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
 
   restoreSession();
   if (!state.accessToken) {
