@@ -745,3 +745,62 @@ body.sidebar-drawer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #dashboard .bot-settings-section > summary::after{transition:none}
 }
+
+
+/* Bot settings page: isolate its dense editor layout from the dashboard shell */
+#dashboard .content-area.bot-settings-page{
+  width:100%; max-width:1600px; min-width:0; overflow-x:clip; isolation:isolate;
+}
+#dashboard .content-area.bot-settings-page .bot-settings-panel,
+#dashboard .content-area.bot-settings-page .bot-settings-history,
+#dashboard .content-area.bot-settings-page .bot-settings-preview{
+  width:100%; min-width:0; max-width:100%; overflow:hidden;
+}
+#dashboard .content-area.bot-settings-page .panel-heading,
+#dashboard .content-area.bot-settings-page .panel-heading>div,
+#dashboard .content-area.bot-settings-page .bot-settings-grid,
+#dashboard .content-area.bot-settings-page .bot-menu-list,
+#dashboard .content-area.bot-settings-page .bot-menu-item{
+  min-width:0; max-width:100%;
+}
+#dashboard .content-area.bot-settings-page .panel-heading p,
+#dashboard .content-area.bot-settings-page .bot-setting-field,
+#dashboard .content-area.bot-settings-page .bot-setting-field small,
+#dashboard .content-area.bot-settings-page .bot-history-item>div{
+  overflow-wrap:anywhere; word-break:normal;
+}
+#dashboard .content-area.bot-settings-page .bot-setting-field textarea,
+#dashboard .content-area.bot-settings-page .bot-menu-item input,
+#dashboard .content-area.bot-settings-page .bot-menu-item label{
+  min-width:0; max-width:100%;
+}
+#dashboard .content-area.bot-settings-page .bot-menu-item{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center;
+}
+#dashboard .content-area.bot-settings-page .bot-menu-item>.bot-menu-toggle,
+#dashboard .content-area.bot-settings-page .bot-menu-item>strong,
+#dashboard .content-area.bot-settings-page .bot-menu-item>[data-bot-button-text],
+#dashboard .content-area.bot-settings-page .bot-menu-item>[data-bot-help-button-text],
+#dashboard .content-area.bot-settings-page .bot-menu-item>[data-bot-command-description]{
+  grid-column:1/-1;
+}
+#dashboard .content-area.bot-settings-page .bot-menu-item>label:not(.bot-menu-toggle){
+  display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; font-size:12px;
+}
+#dashboard .content-area.bot-settings-page .bot-menu-item>label input{width:68px; flex:0 1 68px}
+#dashboard .content-area.bot-settings-page .bot-settings-actions,
+#dashboard .content-area.bot-settings-page .bot-history-item{min-width:0; max-width:100%}
+#dashboard .content-area.bot-settings-page .bot-version{flex:0 0 auto}
+#dashboard:has(.content-area.bot-settings-page) .sidebar{
+  position:fixed !important; inset-block:0 !important; right:0 !important; left:auto !important;
+  max-height:100vh; max-height:100dvh; overflow-x:hidden !important; overflow-y:auto !important;
+  overscroll-behavior:contain;
+}
+@media(max-width:760px){
+  #dashboard .content-area.bot-settings-page .bot-settings-grid,
+  #dashboard .content-area.bot-settings-page .bot-menu-list{grid-template-columns:minmax(0,1fr)}
+  #dashboard .content-area.bot-settings-page .panel-heading{align-items:flex-start}
+  #dashboard .content-area.bot-settings-page .bot-settings-actions{align-items:stretch}
+  #dashboard .content-area.bot-settings-page .bot-settings-actions button{width:100%}
+  #dashboard .content-area.bot-settings-page .bot-history-item{align-items:stretch;flex-direction:column}
+}
