@@ -2,10 +2,10 @@
   "use strict";
   const cfg = window.STICKER_FACTORY_CONFIG || {};
   const $ = (id) => document.getElementById(id);
-  const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false, userSearch: "" };
+  const state = { accessToken: "", refreshToken: "", role: "", userId: "", features: {}, page: "overview", loading: false, userSearch: "", librarySearch: "", libraryTelegramId: "" };
   const titles = {
     overview: "نظرة عامة", users: "المستخدمون", credits: "شحن الرصيد", generations: "عمليات التوليد",
-    reports: "البلاغات", publications: "مراجعة النشر", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط", "bot-settings": "إعدادات البوت"
+    reports: "البلاغات", publications: "مراجعة النشر", library: "إدارة المكتبات", plans: "الباقات", payments: "التحويلات اليدوية", providers: "مزودو التوليد", audit: "سجل النشاط", "bot-settings": "إعدادات البوت"
   };
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
   const extraBotMessageFields = [["audio_conversion_unavailable","تعذر تحويل الصوت"],["audio_saved_instructions","تعليمات استخدام التسجيل المحفوظ"],["audio_save_error","فشل حفظ التسجيل"],["sticker_unavailable","إنشاء الاستيكرات غير متاح"],["sticker_prompt","تعليمات وصف الاستيكر"],["animated_unavailable","الاستيكرات المتحركة غير متاحة"],["animated_prompt","تعليمات وصف الحركة"],["audio_delete_unavailable","إدارة التسجيلات غير متاحة"],["audio_delete_usage","طريقة حذف التسجيل"],["audio_delete_success","نجاح حذف التسجيل"],["audio_delete_missing","التسجيل غير موجود"],["voice_conversion_unavailable","تحويل الصوت غير متاح"],["voice_conversion_prompt","تعليمات تحويل الصوت"],["voice_conversion_invalid","بيانات تحويل الصوت غير صحيحة"],["speech_unavailable","إنشاء الصوت غير متاح"],["speech_prompt","تعليمات تحويل النص لصوت"],["sfx_unavailable","المؤثرات الصوتية غير متاحة"],["sfx_invalid_prefix","مقدمة خطأ إعداد المؤثر"],["template_usage","طريقة استخدام القالب"],["template_inputs_invalid","صيغة مدخلات القالب غير صحيحة"],["template_run_error_prefix","مقدمة خطأ تشغيل القالب"],["confirm_usage","طريقة تأكيد التحويل"],["confirm_unavailable","تأكيد التحويل غير متاح"],["topup_unavailable","الشحن غير متاح"],["support_prompt","تعليمات التواصل مع الدعم"],["support_missing","الدعم غير متاح"],["balance_unavailable","عرض الرصيد غير متاح"],["new_character_unavailable","إنشاء شخصية غير متاح"],["notifications_empty","لا توجد إشعارات"],["templates_unavailable","القوالب غير متاحة"],["templates_intro","مقدمة قائمة القوالب"],["library_page_empty","صفحة المكتبة فارغة"],["character_creation_unavailable","إنشاء الشخصيات غير متاح"],["character_start_error","فشل بدء إنشاء الشخصية"],["character_start_prompt","بداية إنشاء الشخصية"],["characters_empty","قائمة الشخصيات فارغة"],["callback_notifications_unavailable","الإشعارات غير متاحة"],["callback_publish_unavailable","النشر غير متاح"],["callback_publish_success","نجاح طلب النشر"],["callback_publish_error","فشل طلب النشر"],["callback_withdraw_success","نجاح سحب المشاركة"],["callback_withdraw_error","فشل سحب المشاركة"],["callback_library_unavailable","المكتبة غير متاحة"],["callback_library_saved","نجاح حفظ الاستيكر"],["callback_library_already_saved","الاستيكر محفوظ بالفعل"],["callback_library_save_error","فشل حفظ الاستيكر"],["callback_likes_unavailable","الإعجابات غير متاحة"],["callback_like_success","نجاح تسجيل الإعجاب"],["callback_like_error","فشل تسجيل الإعجاب"],["callback_topup_choose","اختيار باقة الشحن"],["callback_confirm_instructions","تأكيد تعليمات التحويل"],["callback_balance_loading","تحميل الرصيد"],["callback_support","التواصل مع الدعم"],["callback_topup_unavailable","الشحن غير متاح"],["callback_payment_method_choose","اختيار وسيلة التحويل"],["callback_topup_invalid","طلب الشحن غير صالح"],["callback_payment_method_disabled","وسيلة الدفع غير مفعلة"],["callback_payment_method_unavailable","وسيلة التحويل غير متاحة"],["callback_transfer_created","نجاح إنشاء طلب التحويل"],["callback_transfer_create_error","فشل إنشاء طلب التحويل"],["callback_character_loading","تحميل الشخصيات"],["callback_character_default_disabled","اختيار الشخصية غير مفعل"],["callback_character_unavailable","الشخصيات غير متاحة"],["callback_character_selected","نجاح اختيار الشخصية"],["callback_character_select_error","فشل اختيار الشخصية"],["callback_character_create","بدء إنشاء الشخصية"],["callback_character_create_unavailable","إنشاء الشخصية غير متاح"],["character_state_load_error","تعذر تحميل حالة إنشاء الشخصية"],["character_save_uncertain","نتيجة حفظ سابقة غير مؤكدة"],["character_cancel_error","فشل إلغاء إنشاء الشخصية"],["character_cancel_success","نجاح إلغاء إنشاء الشخصية"],["character_name_invalid","اسم الشخصية غير صالح"],["character_state_save_error","فشل حفظ خطوة إنشاء الشخصية"],["character_description_prompt","طلب وصف الشخصية"],["character_description_invalid","وصف الشخصية غير صالح"],["character_visual_prompt","طلب الوصف البصري للشخصية"],["character_visual_invalid","الوصف البصري غير صالح"],["character_save_start_error","فشل بدء حفظ الشخصية"],["character_save_uncertain_result","تعذر تأكيد حفظ الشخصية"],["character_saved","نجاح حفظ الشخصية"],["character_flow_restart","إعادة بدء تدفق إنشاء الشخصية"],["topup_schema_unavailable","خدمة الشحن غير متاحة"],["topup_empty","لا توجد باقات شحن"],["topup_choose","اختيار باقة الشحن"],["balance_success","رسالة عرض الرصيد"],["job_reference","رقم الطلب"],["callback_payment_method_prompt","تعليمات اختيار وسيلة التحويل"],["button_download_prefix","بادئة زر تحميل الاستيكر"],["button_save_prefix","بادئة زر حفظ الاستيكر"],["button_like_label","نص زر الإعجاب"],["button_publish_prefix","بادئة زر طلب النشر"],["button_withdraw_prefix","بادئة زر سحب المشاركة"],["button_page_previous","زر الصفحة السابقة"],["button_page_next","زر الصفحة التالية"],["button_explore_public","زر استكشاف المكتبة العامة"],["button_open_library","زر فتح المكتبة الشخصية"],["button_back","زر الرجوع"],["button_template_main","زر العودة من القوالب"],["button_character_new","زر إنشاء شخصية جديدة"],["button_character_current_prefix","بادئة الشخصية الحالية"],["button_character_use_prefix","بادئة اختيار الشخصية"],["button_notification_read_prefix","بادئة زر تعليم الإشعار كمقروء"],["button_notifications_refresh","زر تحديث الإشعارات"],["button_support_open","زر فتح الدعم"],["library_header","عنوان المكتبة الشخصية"],["library_owned_label","وصف الاستيكر المنشور"],["library_saved_label","وصف الاستيكر المحفوظ"],["library_visibility_private","حالة الاستيكر الخاص"],["library_visibility_pending","حالة انتظار المراجعة"],["library_visibility_public","حالة الاستيكر المنشور"],["library_visibility_rejected","حالة رفض النشر"],["library_visibility_withdrawn","حالة سحب المشاركة"],["library_moderation_note_prefix","بادئة ملاحظة المراجعة"],["library_pagination","رسالة أرقام صفحات المكتبة"],["public_library_header","عنوان المكتبة العامة"],["public_library_intro","وصف المكتبة العامة"],["characters_header","عنوان الشخصيات"],["character_default_marker","علامة الشخصية الافتراضية"],["character_regular_marker","علامة الشخصية العادية"],["characters_more","رسالة عدد الشخصيات الإضافية"],["notifications_header","عنوان الإشعارات"],["notifications_unread_marker","علامة الإشعار غير المقروء"],["notifications_read_marker","علامة الإشعار المقروء"],["notification_review_note_prefix","بادئة ملاحظة مراجعة الإشعار"],["topup_package_label","نمط عرض باقة الشحن"],["template_required_inputs_prompt","مقدمة تعليمات مدخلات القالب"],["transfer_submitted_header","عنوان تسجيل التحويل"],["transfer_receipt_instructions","تعليمات إرسال إيصال التحويل"],["transfer_support_missing","رسالة عدم توفر دعم التحويل"],["topup_request_header","عنوان طلب الشحن"],["topup_request_amount","سطر مبلغ طلب الشحن"],["topup_request_method","سطر وسيلة التحويل"],["topup_request_destination","سطر بيانات التحويل"],["topup_request_code","سطر كود الطلب"],["topup_request_id","سطر رقم الطلب"],["topup_request_confirm","تعليمات تأكيد طلب الشحن"],["topup_request_safety","تنبيه أمان طلب الشحن"],["character_default_selected_message","رسالة تأكيد الشخصية الافتراضية"],["character_start_conflict","رسالة تعارض إنشاء الشخصية"],["feature_disabled","رسالة إيقاف الخدمة من إعدادات البوت"],["command_disabled","رسالة إيقاف الأمر من إعدادات البوت"],["button_disabled","رسالة إيقاف الزر المخفي"],["sticker_untitled","اسم الاستيكر الافتراضي"],["sticker_generic","نوع الاستيكر الافتراضي"],["character_untitled","اسم الشخصية الافتراضي"],["character_generic","نوع الشخصية الافتراضي"],["template_generic","اسم القالب الافتراضي"],["notification_generic","اسم الإشعار الافتراضي"],["topup_package_generic","اسم باقة الشحن الافتراضي"],["callback_like_count_suffix","وصف عدد الإعجابات"],["callback_library_loading","تحميل المكتبة"],["callback_notifications_loading","تحميل الإشعارات"],["callback_public_loading","تحميل المكتبة العامة"],["callback_templates_loading","تحميل القوالب"],["template_run_error_suffix","تكملة رسالة فشل تشغيل القالب"],["template_value_placeholder","القيمة الافتراضية لمدخلات القالب"],["character_name_fallback","اسم الشخصية عند غياب الاسم"],["animated_invalid_duration","رسالة مدة الحركة غير الصحيحة"]];
@@ -113,8 +113,8 @@
     state.userId = data.user?.id || "";
     state.features = data.features || {};
     const rolePages = {
-      owner: ["overview", "users", "credits", "generations", "reports", "publications", "plans", "payments", "providers", "audit", "bot-settings"],
-      admin: ["overview", "users", "credits", "generations", "reports", "publications", "plans", "payments", "providers", "audit"],
+      owner: ["overview", "users", "credits", "generations", "reports", "publications", "library", "plans", "payments", "providers", "audit", "bot-settings"],
+      admin: ["overview", "users", "credits", "generations", "reports", "publications", "library", "plans", "payments", "providers", "audit"],
       support: ["overview", "users", "generations"],
       moderator: ["overview", "reports", "publications"]
     };
@@ -228,6 +228,47 @@
         escapeHtml(x.generation_type || "—"),
         date(x.created_at),
         state.features.publication_review ? '<div class="action-buttons"><button data-publication-id="' + escapeHtml(x.id) + '" data-publication-decision="approve">موافقة</button><button data-publication-id="' + escapeHtml(x.id) + '" data-publication-decision="reject">رفض</button></div>' : '<span class="muted">قرارات النشر غير مفعلة حتى نشر RPC قاعدة البيانات</span>'
+      ])) + '</section>';
+  }
+
+  async function renderLibrary() {
+    const titleSearch = String(state.librarySearch || "").trim();
+    const telegramId = String(state.libraryTelegramId || "").trim();
+    const params = new URLSearchParams({ limit: "100" });
+    if (titleSearch) params.set("query", titleSearch);
+    if (telegramId) params.set("telegram_id", telegramId);
+    const data = await api("/v1/admin/library?" + params.toString());
+    const items = data.items || [];
+    const preview = (x) => {
+      if (!x.preview_url && !x.file_url) return '<span class="muted">—</span>';
+      const url = escapeHtml(x.preview_url || x.file_url);
+      if (x.generation_type === "video" || x.media_format === "webm") {
+        return '<video src="' + url + '" controls muted playsinline style="width:76px;height:76px;object-fit:contain"></video>';
+      }
+      return '<a href="' + url + '" target="_blank" rel="noopener"><img src="' + url + '" alt="معاينة الاستيكر" width="76" height="76" style="object-fit:contain;border-radius:8px"></a>';
+    };
+    $("content").innerHTML =
+      '<section class="panel"><div class="panel-heading"><div><h2>إضافة استيكر للمكتبة العامة</h2><p>ارفع ملفًا من جهازك، أو انشر استيكرًا موجودًا في مكتبة أحد المستخدمين.</p></div></div>' +
+      '<form id="library-upload-form" class="library-upload-form">' +
+      '<label for="library-file">ملف الاستيكر (PNG / WebP / GIF / WebM)</label>' +
+      '<input id="library-file" name="file" type="file" accept=".png,.webp,.gif,.webm,image/png,image/webp,image/gif,video/webm" required>' +
+      '<label for="library-title">اسم الاستيكر (اختياري)</label><input id="library-title" name="title" type="text" maxlength="80" placeholder="اكتب اسمًا للاستيكر">' +
+      '<div id="library-upload-preview" class="library-upload-preview"><span class="muted">المعاينة هتظهر هنا قبل الرفع</span></div>' +
+      '<small class="muted">الحد الأقصى 10 ميجابايت. الملفات المدعومة: PNG وWebP الثابتة، وGIF وWebM المتحركة.</small>' +
+      '<button type="submit" class="secondary-button">رفع ونشر في المكتبة العامة</button></form></section>' +
+      '<section class="panel"><div class="panel-heading"><div><h2>استيكرات المستخدمين والمكتبة العامة</h2><p>ابحث بعنوان الاستيكر أو برقم Telegram ID لصاحبه، ثم انشره أو اسحبه من المكتبة العامة.</p></div><span class="count-chip">' + items.length + ' استيكر</span></div>' +
+      '<form id="library-search-form" class="user-search-form">' +
+      '<label for="library-search">اسم الاستيكر</label><input id="library-search" name="query" type="search" placeholder="ابحث بالعنوان" value="' + escapeHtml(titleSearch) + '">' +
+      '<label for="library-telegram-id">Telegram ID للمالك</label><input id="library-telegram-id" name="telegram_id" type="text" inputmode="numeric" placeholder="رقم المستخدم" value="' + escapeHtml(telegramId) + '">' +
+      '<button type="submit" class="secondary-button">بحث</button><button type="button" class="clear-user-search" data-clear-library-search>مسح</button></form>' +
+      table(["المعاينة", "الاستيكر", "المالك", "العنوان", "النوع", "الحالة", "تاريخ الإضافة", "الإجراء"], items.map(x => [
+        preview(x), '<code>' + escapeHtml(String(x.id).slice(0, 8)) + '</code>',
+        '<code>' + escapeHtml(String(x.owner_id || "—").slice(0, 12)) + '</code>',
+        escapeHtml(x.title || "بدون عنوان"), escapeHtml((x.media_format || x.generation_type || "—").toUpperCase()),
+        status(x.visibility), date(x.created_at),
+        x.visibility === "public"
+          ? '<button data-library-visibility="false" data-library-id="' + escapeHtml(x.id) + '">سحب من العامة</button>'
+          : '<button data-library-visibility="true" data-library-id="' + escapeHtml(x.id) + '">نشر للعامة</button>'
       ])) + '</section>';
   }
   async function renderReports() {
@@ -446,7 +487,7 @@
     try {
       const renderers = {
         overview: renderOverview, users: renderUsers, credits: renderCredits, generations: renderGenerations,
-        reports: renderReports, publications: renderPublications, plans: renderPlans, payments: renderPayments, providers: renderProviders, audit: renderAudit, "bot-settings": renderBotSettings
+        reports: renderReports, publications: renderPublications, library: renderLibrary, plans: renderPlans, payments: renderPayments, providers: renderProviders, audit: renderAudit, "bot-settings": renderBotSettings
       };
       await renderers[page]();
     } catch (error) {
@@ -1154,6 +1195,32 @@
       }
       return;
     }
+
+    const libraryVisibility = event.target.closest("[data-library-visibility]");
+    if (libraryVisibility) {
+      const makePublic = libraryVisibility.dataset.libraryVisibility === "true";
+      const promptText = makePublic ? "تأكيد نشر الاستيكر في المكتبة العامة؟" : "تأكيد سحب الاستيكر من المكتبة العامة؟";
+      if (!window.confirm(promptText)) return;
+      libraryVisibility.disabled = true;
+      try {
+        await api("/v1/admin/library/" + encodeURIComponent(libraryVisibility.dataset.libraryId), {
+          method: "PATCH", body: JSON.stringify({ is_public: makePublic })
+        });
+        showToast(makePublic ? "تم نشر الاستيكر في المكتبة العامة." : "تم سحب الاستيكر من المكتبة العامة.");
+        await navigate("library");
+      } catch (error) {
+        showToast(error.message, true);
+        libraryVisibility.disabled = false;
+      }
+      return;
+    }
+    const clearLibrarySearch = event.target.closest("[data-clear-library-search]");
+    if (clearLibrarySearch) {
+      state.librarySearch = "";
+      state.libraryTelegramId = "";
+      navigate("library");
+      return;
+    }
     const clearSearch = event.target.closest("[data-clear-credit-search]");
     if (clearSearch) {
       state.userSearch = "";
@@ -1163,7 +1230,55 @@
     const button = event.target.closest("[data-go]");
     if (button) navigate(button.dataset.go);
   });
-  document.addEventListener("submit", event => {
+  document.addEventListener("change", event => {
+    if (event.target.id !== "library-file") return;
+    const file = event.target.files?.[0];
+    const target = $("library-upload-preview");
+    if (!target) return;
+    if (!file) { target.innerHTML = '<span class="muted">المعاينة هتظهر هنا قبل الرفع</span>'; return; }
+    const url = URL.createObjectURL(file);
+    target.innerHTML = file.type === "video/webm"
+      ? '<video src="' + url + '" controls muted playsinline></video>'
+      : '<img src="' + url + '" alt="معاينة الملف المختار">';
+  });
+  document.addEventListener("submit", async event => {
+    const uploadForm = event.target.closest("#library-upload-form");
+    if (uploadForm) {
+      event.preventDefault();
+      const file = uploadForm.querySelector('[name="file"]')?.files?.[0];
+      if (!file) { showToast("اختار ملف الاستيكر الأول.", true); return; }
+      if (file.size > 10 * 1024 * 1024) { showToast("حجم الملف أكبر من 10 ميجابايت.", true); return; }
+      const allowed = { "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "video/webm": ".webm" };
+      if (!allowed[file.type] || !file.name.toLowerCase().endsWith(allowed[file.type])) {
+        showToast("نوع الملف أو امتداده غير مدعوم.", true); return;
+      }
+      const button = uploadForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      const title = uploadForm.querySelector('[name="title"]')?.value?.trim() || "";
+      const url = "/v1/admin/library/upload?filename=" + encodeURIComponent(file.name) + "&title=" + encodeURIComponent(title);
+      try {
+        await api(url, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+        showToast("تم رفع الاستيكر ونشره في المكتبة العامة.");
+        await navigate("library");
+      } catch (error) {
+        showToast(error.message, true);
+        button.disabled = false;
+      }
+      return;
+    }
+    const librarySearchForm = event.target.closest("#library-search-form");
+    if (librarySearchForm) {
+      event.preventDefault();
+      const query = librarySearchForm.querySelector('[name="query"]')?.value?.trim() || "";
+      const telegramId = librarySearchForm.querySelector('[name="telegram_id"]')?.value?.trim() || "";
+      if (telegramId && !/^[0-9]+$/.test(telegramId)) {
+        showToast("اكتب Telegram ID صحيحًا بالأرقام فقط.", true); return;
+      }
+      state.librarySearch = query;
+      state.libraryTelegramId = telegramId;
+      navigate("library");
+      return;
+    }
     const form = event.target.closest("#credit-search-form");
     if (!form) return;
     event.preventDefault();

@@ -896,3 +896,12 @@ body.logout-modal-open{overflow:hidden}
   #logout-confirmation,#logout-confirmation .logout-confirmation__dialog,
   #logout-confirmation .logout-confirmation__actions button{transition:none!important}
 }
+
+/* Admin sticker library */
+#dashboard .library-upload-form{display:grid;grid-template-columns:1fr;gap:10px;max-width:560px;padding-top:12px}
+#dashboard .library-upload-form label{font-size:11px;font-weight:700;color:var(--navy)}
+#dashboard .library-upload-form input{min-height:40px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);font:inherit}
+#dashboard .library-upload-form input:focus{outline:none;border-color:#229ED9;box-shadow:0 0 0 3px rgba(34,158,217,.12)}
+#dashboard .library-upload-preview{display:flex;align-items:center;justify-content:center;min-height:120px;max-width:220px;padding:10px;border:1px dashed #b8d9e8;border-radius:10px;background:#f7fbfd}
+#dashboard .library-upload-preview img,#dashboard .library-upload-preview video{max-width:190px;max-height:190px;object-fit:contain}
+#dashboard #library-search-form input{min-width:180px}
