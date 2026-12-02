@@ -345,9 +345,7 @@
       '<label>الترتيب <input type="number" min="1" max="21" data-bot-help-button-order value="' + (Number(button.order || 0) + 1) + '"></label></div>'
     ).join("");
     $("content").innerHTML =
-      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>رسائل البوت</h2>' +
-      '<p>غيّر النصوص الأساسية التي يراها المستخدمون. التغييرات تُطبّق على الرسائل الجديدة بعد الحفظ.</p></div>' +
-      '<span class="bot-version">الإصدار ' + Number(data.version || 0) + '</span></div>' +
+      '<details class="panel bot-settings-panel bot-settings-section" open><summary class="bot-settings-section-heading"><span><strong>الرسائل الأساسية</strong><small>رسائل البداية والمساعدة والإنشاء وحالات الطلب الرئيسية</small></span><b>11 حقل</b></summary>' +
       '<div class="bot-settings-grid">' +
       messageField("welcome", "رسالة الترحيب /start", messages.welcome, 4096, "تظهر عند بدء المحادثة أو الرجوع للقائمة الرئيسية.") +
       messageField("help", "رسالة المساعدة /help", messages.help, 4096, "تظهر عند طلب المساعدة من المستخدم.") +
@@ -360,6 +358,9 @@
       messageField("generation_duplicate", "رسالة الطلب المكرر", messages.generation_duplicate, 1000, "تظهر عندما يكون الطلب مسجلًا بالفعل.") +
       messageField("generation_waiting", "رسالة انتظار النتيجة", messages.generation_waiting, 1000, "تظهر بعد رقم الطلب أثناء انتظار النتيجة.") +
       messageField("loading", "رسالة التحميل", messages.loading, 1000, "رسالة عامة أثناء تحميل الأقسام.") +
+      '</div></details>' +
+      '<details class="panel bot-settings-panel bot-settings-section"><summary class="bot-settings-section-heading"><span><strong>رسائل الحالات والتفاعلات</strong><small>رسائل الأخطاء والتنبيهات وحالات المكتبات والخدمات والأزرار</small></span><b>رسائل إضافية</b></summary>' +
+      '<div class="bot-settings-grid">' +
       messageField("service_unavailable", "رسالة الخدمة غير المتاحة", messages.service_unavailable, 1000, "رسالة عامة عند عدم توفر خدمة.") +
       messageField("templates_load_error", "خطأ تحميل القوالب", messages.templates_load_error, 1000, "تظهر عند فشل تحميل القوالب.") +
       messageField("topup_load_error", "خطأ تحميل باقات الشحن", messages.topup_load_error, 1000, "تظهر عند فشل تحميل باقات الشحن.") +
@@ -389,26 +390,23 @@
       messageField("public_library_empty", "المكتبة العامة فارغة", messages.public_library_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
       messageField("templates_empty", "لا توجد قوالب منشورة", messages.templates_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
       extraBotMessageFields.map(([key, label]) => messageField(key, label, messages[key], botButtonMessageLimits[key] || 1000, "نص قابل للتعديل من إعدادات البوت.")).join("") +
-      '</div></section>' +
-      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
-      '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
-      '<div class="bot-menu-list">' + buttonRows + '</div></section>' +
-      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار قائمة المساعدة</h2>' +
-      '<p>تحكم في أزرار زيادة الرصيد وتأكيد التحويل وعرض الرصيد والتواصل مع الدعم.</p></div></div>' +
-      '<div class="bot-menu-list">' + helpButtonRows + '</div></section>' +
-      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أوامر Telegram وأوصافها</h2>' +
-      '<p>عدّل الوصف أو فعّل وعطّل الأمر. الأمر المعطّل لن يعمل حتى لو كتبه المستخدم يدويًا.</p></div></div>' +
-      '<div class="bot-menu-list bot-command-list">' + commandRows + '</div></section>' +
-      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>تفعيل وتعطيل خدمات البوت</h2><p>إيقاف الخدمة يمنع استخدامها من الأوامر والأزرار، وليس مجرد إخفاء زرها.</p></div></div>' +
-      '<div class="bot-menu-list">' +
+      '</div></details>' +
+      '<details class="panel bot-settings-panel bot-settings-section"><summary class="bot-settings-section-heading"><span><strong>أزرار القائمة الرئيسية</strong><small>تعديل أسماء الأزرار وترتيبها وتفعيلها</small></span><b>' + buttons.length + ' زر</b></summary>' +
+      '<div class="bot-menu-list">' + buttonRows + '</div></details>' +
+      '<details class="panel bot-settings-panel bot-settings-section"><summary class="bot-settings-section-heading"><span><strong>أزرار قائمة المساعدة</strong><small>الشحن وتأكيد التحويل والرصيد والتواصل مع الدعم</small></span><b>' + helpButtons.length + ' زر</b></summary>' +
+      '<div class="bot-menu-list">' + helpButtonRows + '</div></details>' +
+      '<details class="panel bot-settings-panel bot-settings-section"><summary class="bot-settings-section-heading"><span><strong>أوامر Telegram وأوصافها</strong><small>إدارة الأوامر التي تظهر للمستخدم في قائمة Telegram</small></span><b>' + commands.length + ' أمر</b></summary>' +
+      '<div class="bot-menu-list bot-command-list">' + commandRows + '</div></details>' +
+      '<details class="panel bot-settings-panel bot-settings-section"><summary class="bot-settings-section-heading"><span><strong>تفعيل وتعطيل خدمات البوت</strong><small>إيقاف الخدمة يمنع استخدامها من الأوامر والأزرار</small></span><b>الخدمات</b></summary>' +
+      '<div class="bot-menu-list bot-feature-list">' +
       botFeatureFields.map(([key, label]) => '<label class="bot-menu-toggle"><input type="checkbox" data-bot-feature="' + key + '" ' + (features[key] !== false ? "checked" : "") + '><span>' + escapeHtml(label) + '</span></label>').join("") +
-      '</div></section>' +
-      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>سلوك الرسائل والتنقل</h2><p>اختار طريقة عرض ردود البوت عند الرسائل والأزرار.</p></div></div>' +
-      '<div class="bot-menu-list">' +
+      '</div></details>' +
+      '<details class="panel bot-settings-panel bot-settings-section"><summary class="bot-settings-section-heading"><span><strong>سلوك الرسائل والتنقل</strong><small>اختيار طريقة عرض ردود البوت عند الرسائل والأزرار</small></span><b>3 خيارات</b></summary>' +
+      '<div class="bot-menu-list bot-feature-list">' +
       '<label class="bot-menu-toggle"><input type="checkbox" data-bot-interaction="reply_to_user_messages" ' + (interaction.reply_to_user_messages !== false ? "checked" : "") + '><span>الرد على رسالة المستخدم بدل إرسال رسالة منفصلة</span></label>' +
       '<label class="bot-menu-toggle"><input type="checkbox" data-bot-interaction="edit_callback_message" ' + (interaction.edit_callback_message !== false ? "checked" : "") + '><span>تعديل رسالة القائمة عند الضغط على الأزرار بدل إرسال رسالة جديدة</span></label>' +
       '<label class="bot-menu-toggle"><input type="checkbox" data-bot-interaction="callback_back_button" ' + (interaction.callback_back_button !== false ? "checked" : "") + '><span>إظهار زر الرجوع في شاشات الأزرار</span></label>' +
-      '</div></section>' +
+      '</div></details>' +
       '<div class="bot-settings-actions"><button class="secondary-button" data-preview-bot-settings>معاينة التغييرات</button><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
       '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>' +
       '<section class="panel bot-settings-history"><div class="panel-heading"><div><h2>سجل الإصدارات</h2><p>تقدر تراجع الإصدارات السابقة وتستعيد إعداداتها. الاستعادة تنشئ إصدارًا جديدًا ولا تمسح السجل.</p></div></div>' +
