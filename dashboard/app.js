@@ -330,6 +330,12 @@
       messageField("generation_waiting", "رسالة انتظار النتيجة", messages.generation_waiting, 1000, "تظهر بعد رقم الطلب أثناء انتظار النتيجة.") +
       messageField("loading", "رسالة التحميل", messages.loading, 1000, "رسالة عامة أثناء تحميل الأقسام.") +
       messageField("service_unavailable", "رسالة الخدمة غير المتاحة", messages.service_unavailable, 1000, "رسالة عامة عند عدم توفر خدمة.") +
+      messageField("templates_load_error", "خطأ تحميل القوالب", messages.templates_load_error, 1000, "تظهر عند فشل تحميل القوالب.") +
+      messageField("topup_load_error", "خطأ تحميل باقات الشحن", messages.topup_load_error, 1000, "تظهر عند فشل تحميل باقات الشحن.") +
+      messageField("audio_delete_error", "خطأ حذف التسجيل", messages.audio_delete_error, 1000, "تظهر عند فشل حذف تسجيل صوتي.") +
+      messageField("balance_error", "خطأ عرض الرصيد", messages.balance_error, 1000, "تظهر عند تعذر جلب الرصيد.") +
+      messageField("transfer_invalid", "رسالة بيانات التحويل غير الصحيحة", messages.transfer_invalid, 1000, "تظهر عندما يكون رقم الطلب أو مرجع التحويل غير صحيح.") +
+      messageField("transfer_submit_error", "خطأ تسجيل التحويل", messages.transfer_submit_error, 1000, "تظهر عند فشل تسجيل بيانات التحويل.") +
       '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
@@ -415,7 +421,10 @@
         support_unavailable: readMessage("support_unavailable"), confirm_instructions: readMessage("confirm_instructions"),
         generation_started: readMessage("generation_started"), generation_duplicate: readMessage("generation_duplicate"),
         generation_waiting: readMessage("generation_waiting"), loading: readMessage("loading"),
-        service_unavailable: readMessage("service_unavailable")
+        service_unavailable: readMessage("service_unavailable"),
+        templates_load_error: readMessage("templates_load_error"), topup_load_error: readMessage("topup_load_error"),
+        audio_delete_error: readMessage("audio_delete_error"), balance_error: readMessage("balance_error"),
+        transfer_invalid: readMessage("transfer_invalid"), transfer_submit_error: readMessage("transfer_submit_error")
       };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
@@ -445,6 +454,12 @@
         '<div class="bot-preview-message"><strong>رسالة انتظار النتيجة</strong><p>' + escapeHtml(messages.generation_waiting) + '</p></div>' +
         '<div class="bot-preview-message"><strong>رسالة التحميل</strong><p>' + escapeHtml(messages.loading) + '</p></div>' +
         '<div class="bot-preview-message"><strong>رسالة الخدمة غير المتاحة</strong><p>' + escapeHtml(messages.service_unavailable) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ تحميل القوالب</strong><p>' + escapeHtml(messages.templates_load_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ تحميل باقات الشحن</strong><p>' + escapeHtml(messages.topup_load_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ حذف التسجيل</strong><p>' + escapeHtml(messages.audio_delete_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ عرض الرصيد</strong><p>' + escapeHtml(messages.balance_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>بيانات التحويل غير الصحيحة</strong><p>' + escapeHtml(messages.transfer_invalid) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ تسجيل التحويل</strong><p>' + escapeHtml(messages.transfer_submit_error) + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
@@ -488,6 +503,12 @@
             generation_waiting: messages.generation_waiting || "",
             loading: messages.loading || "",
             service_unavailable: messages.service_unavailable || "",
+            templates_load_error: messages.templates_load_error || "",
+            topup_load_error: messages.topup_load_error || "",
+            audio_delete_error: messages.audio_delete_error || "",
+            balance_error: messages.balance_error || "",
+            transfer_invalid: messages.transfer_invalid || "",
+            transfer_submit_error: messages.transfer_submit_error || "",
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
@@ -535,6 +556,12 @@
         generation_waiting: readMessage("generation_waiting"),
         loading: readMessage("loading"),
         service_unavailable: readMessage("service_unavailable"),
+        templates_load_error: readMessage("templates_load_error"),
+        topup_load_error: readMessage("topup_load_error"),
+        audio_delete_error: readMessage("audio_delete_error"),
+        balance_error: readMessage("balance_error"),
+        transfer_invalid: readMessage("transfer_invalid"),
+        transfer_submit_error: readMessage("transfer_submit_error"),
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
@@ -553,6 +580,9 @@
           !payload.support_unavailable.trim() || !payload.confirm_instructions.trim() ||
           !payload.generation_started.trim() || !payload.generation_duplicate.trim() ||
           !payload.generation_waiting.trim() || !payload.loading.trim() || !payload.service_unavailable.trim() ||
+          !payload.templates_load_error.trim() || !payload.topup_load_error.trim() ||
+          !payload.audio_delete_error.trim() || !payload.balance_error.trim() ||
+          !payload.transfer_invalid.trim() || !payload.transfer_submit_error.trim() ||
           menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled) ||
           payload.help_buttons.some(item => !item.text.trim()) || !payload.help_buttons.some(item => item.enabled) ||
           payload.commands.some(item => !item.description.trim()) || !payload.commands.some(item => item.enabled)) {
