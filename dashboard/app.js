@@ -425,6 +425,11 @@
         text: item.querySelector("[data-bot-help-button-text]")?.value || "",
         enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
       })).filter(item => item.enabled);
+      const commandPreview = Array.from($("content").querySelectorAll(".bot-command-item")).map(item => ({
+        id: item.dataset.botCommandId,
+        description: item.querySelector("[data-bot-command-description]")?.value || "",
+        enabled: !!item.querySelector("[data-bot-command-enabled]")?.checked
+      })).filter(item => item.enabled);
       const preview = $("content").querySelector("[data-bot-settings-preview]");
       preview.innerHTML =
         '<div class="panel-heading"><div><h2>معاينة قبل النشر</h2><p>عرض محلي للتغييرات الحالية؛ لم يتم حفظها أو إرسالها للمستخدمين.</p></div></div>' +
@@ -443,7 +448,9 @@
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
-        helpPreviewButtons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>';
+        helpPreviewButtons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
+        '<div class="bot-preview-message"><strong>أوامر Telegram الظاهرة</strong><ul>' +
+        commandPreview.map(item => '<li>/' + escapeHtml(item.id) + ' — ' + escapeHtml(item.description) + '</li>').join("") + '</ul></div>';
       preview.hidden = false;
       preview.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
