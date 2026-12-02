@@ -354,6 +354,9 @@
       messageField("callback_template_failed", "فشل تنفيذ القالب", messages.callback_template_failed, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
       messageField("callback_notification_read", "تأكيد قراءة الإشعار", messages.callback_notification_read, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
       messageField("callback_notification_read_error", "فشل تحديث الإشعار", messages.callback_notification_read_error, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("library_empty", "مكتبتي فارغة", messages.library_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
+      messageField("public_library_empty", "المكتبة العامة فارغة", messages.public_library_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
+      messageField("templates_empty", "لا توجد قوالب منشورة", messages.templates_empty, 1000, "النص الذي يظهر عندما لا توجد عناصر في هذا القسم.") +
       '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
@@ -461,6 +464,9 @@
         callback_template_failed: readMessage("callback_template_failed"),
         callback_notification_read: readMessage("callback_notification_read"),
         callback_notification_read_error: readMessage("callback_notification_read_error"),
+        library_empty: readMessage("library_empty"),
+        public_library_empty: readMessage("public_library_empty"),
+        templates_empty: readMessage("templates_empty")
         callback_create_ack: readMessage("callback_create_ack"),
         callback_help_ack: readMessage("callback_help_ack"),
         callback_page_loading: readMessage("callback_page_loading"),
@@ -524,6 +530,9 @@
         '<div class="bot-preview-message"><strong>فشل تنفيذ القالب</strong><p>' + escapeHtml(messages.callback_template_failed) + '</p></div>' +
         '<div class="bot-preview-message"><strong>تأكيد قراءة الإشعار</strong><p>' + escapeHtml(messages.callback_notification_read) + '</p></div>' +
         '<div class="bot-preview-message"><strong>فشل تحديث الإشعار</strong><p>' + escapeHtml(messages.callback_notification_read_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>مكتبتي فارغة</strong><p>' + escapeHtml(messages.library_empty) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>المكتبة العامة فارغة</strong><p>' + escapeHtml(messages.public_library_empty) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>لا توجد قوالب منشورة</strong><p>' + escapeHtml(messages.templates_empty) + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
@@ -591,6 +600,9 @@
             callback_template_failed: messages.callback_template_failed || "",
             callback_notification_read: messages.callback_notification_read || "",
             callback_notification_read_error: messages.callback_notification_read_error || "",
+            library_empty: messages.library_empty || "",
+            public_library_empty: messages.public_library_empty || "",
+            templates_empty: messages.templates_empty || "",
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
@@ -662,6 +674,9 @@
         callback_template_failed: readMessage("callback_template_failed"),
         callback_notification_read: readMessage("callback_notification_read"),
         callback_notification_read_error: readMessage("callback_notification_read_error"),
+        library_empty: readMessage("library_empty"),
+        public_library_empty: readMessage("public_library_empty"),
+        templates_empty: readMessage("templates_empty")
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
