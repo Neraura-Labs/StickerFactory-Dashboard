@@ -284,6 +284,7 @@
   async function renderBotSettings() {
     if (!state.features.bot_settings) throw new Error("إعدادات البوت متاحة لحساب المالك فقط.");
     const data = await api("/v1/admin/bot-settings");
+    const historyData = await api("/v1/admin/bot-settings/history?limit=20");
     const settings = data.settings || {};
     const messages = settings.messages || {};
     const buttons = Array.isArray(settings.menu_buttons) ? settings.menu_buttons : [];
@@ -310,7 +311,12 @@
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
       '<div class="bot-menu-list">' + buttonRows + '</div></section>' +
       '<div class="bot-settings-actions"><button class="secondary-button" data-preview-bot-settings>معاينة التغييرات</button><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
-      '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>';
+      '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>' +
+      '<section class="panel bot-settings-history"><div class="panel-heading"><div><h2>سجل الإصدارات</h2><p>تقدر تراجع الإصدارات السابقة وتستعيد إعداداتها. الاستعادة تنشئ إصدارًا جديدًا ولا تمسح السجل.</p></div></div>' +
+      ((historyData.items || []).length ? '<div class="bot-history-list">' + historyData.items.map(item =>
+        '<div class="bot-history-item"><div><strong>الإصدار ' + Number(item.version) + '</strong><small>' + escapeHtml(date(item.created_at)) + '</small></div>' +
+        '<button class="secondary-button" data-restore-bot-settings="' + Number(item.version) + '" ' + (Number(item.version) === Number(data.version) ? 'disabled' : '') + '>استعادة هذا الإصدار</button></div>'
+      ).join('') + '</div>' : '<p class="muted">لا توجد إصدارات سابقة حتى الآن.</p>') + '</section>';
   }
 
   async function navigate(page) {
@@ -388,6 +394,43 @@
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>';
       preview.hidden = false;
       preview.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+
+    const restoreBotSettings = event.target.closest("[data-restore-bot-settings]");
+    if (restoreBotSettings) {
+      if (!state.features.bot_settings) {
+        showToast("إعدادات البوت متاحة لحساب المالك فقط.", true);
+        return;
+      }
+      const targetVersion = Number(restoreBotSettings.dataset.restoreBotSettings);
+      if (!Number.isInteger(targetVersion) || targetVersion < 1) return;
+      if (!window.confirm("استعادة إعدادات الإصدار " + targetVersion + "؟ سيتم إنشاء إصدار جديد بالإعدادات المستعادة.")) return;
+      restoreBotSettings.disabled = true;
+      try {
+        const history = await api("/v1/admin/bot-settings/history?limit=50");
+        const revision = (history.items || []).find(item => Number(item.version) === targetVersion);
+        if (!revision) throw new Error("الإصدار المطلوب غير موجود في السجل.");
+        const settings = revision.settings || {};
+        const messages = settings.messages || {};
+        const saved = await api("/v1/admin/bot-settings", {
+          method: "PUT",
+          body: JSON.stringify({
+            expected_version: Number(document.querySelector("[data-save-bot-settings]")?.dataset.version || 0),
+            welcome_text: messages.welcome || "",
+            help_text: messages.help || "",
+            fallback_text: messages.fallback || "",
+            menu_buttons: (settings.menu_buttons || []).map(item => ({
+              id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
+            }))
+          })
+        });
+        showToast("تمت استعادة الإعدادات في إصدار جديد رقم " + saved.version + ".");
+        await navigate("bot-settings");
+      } catch (error) {
+        showToast(error.message, true);
+        restoreBotSettings.disabled = false;
+      }
       return;
     }
 
