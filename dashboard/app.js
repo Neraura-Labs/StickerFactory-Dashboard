@@ -476,7 +476,7 @@
         return;
       }
       const readMessage = (key) => $("content").querySelector('[data-bot-message="' + key + '"]')?.value || "";
-      const menuButtons = Array.from($("content").querySelectorAll(".bot-menu-item")).map(item => ({
+      const menuButtons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         id: item.dataset.botButtonId,
         row: Number(item.dataset.botRow || 0),
         text: item.querySelector("[data-bot-button-text]")?.value || "",
