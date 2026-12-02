@@ -479,7 +479,7 @@
         templates_empty: readMessage("templates_empty"),
         ...Object.fromEntries(extraBotMessageFields.map(([key]) => [key, readMessage(key)]))
       };
-      const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
+      const buttons = Array.from($("content").querySelectorAll(".bot-menu-item[data-bot-button-id]")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
         enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
       })).filter(item => item.enabled);
@@ -616,7 +616,11 @@
             reply_to_user_messages: settings.interaction?.reply_to_user_messages !== false,
             edit_callback_message: settings.interaction?.edit_callback_message !== false,
             callback_back_button: settings.interaction?.callback_back_button !== false,
-            menu_buttons: (settings.menu_buttons || []).map(item => ({
+            menu_buttons: (Array.isArray(settings.menu_buttons) && settings.menu_buttons.length ? settings.menu_buttons : Array.from(document.querySelectorAll(".bot-menu-item[data-bot-button-id]")).map(item => ({
+              id: item.dataset.botButtonId, row: Number(item.dataset.botRow || 0),
+              text: item.querySelector("[data-bot-button-text]")?.value || "",
+              enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
+            }))).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
             help_buttons: (Array.isArray(settings.help_buttons) && settings.help_buttons.length ? settings.help_buttons : Array.from(document.querySelectorAll(".bot-help-menu-item")).map(item => ({
@@ -651,7 +655,7 @@
         return;
       }
       const readMessage = (key) => $("content").querySelector('[data-bot-message="' + key + '"]')?.value || "";
-      const menuButtons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
+      const menuButtons = Array.from($("content").querySelectorAll(".bot-menu-item[data-bot-button-id]")).map(item => ({
         id: item.dataset.botButtonId,
         row: Number(item.dataset.botRow || 0),
         text: item.querySelector("[data-bot-button-text]")?.value || "",
