@@ -400,6 +400,7 @@
         '<div class="bot-preview-message"><strong>الرسالة الافتراضية</strong><p>' + escapeHtml(messages.fallback).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>تعليمات إنشاء استيكر</strong><p>' + escapeHtml(messages.create_prompt).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>رسالة الدعم المتاح</strong><p>' + escapeHtml(messages.support_available).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة الدعم غير المتاح</strong><p>' + escapeHtml(messages.support_unavailable).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>تعليمات تأكيد التحويل</strong><p>' + escapeHtml(messages.confirm_instructions).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>';
