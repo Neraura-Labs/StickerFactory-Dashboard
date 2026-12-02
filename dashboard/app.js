@@ -566,60 +566,71 @@
         if (!revision) throw new Error("الإصدار المطلوب غير موجود في السجل.");
         const settings = revision.settings || {};
         const messages = settings.messages || {};
+        const restoreMessage = (key) => typeof messages[key] === "string"
+          ? messages[key]
+          : (document.querySelector('[data-bot-message="' + key + '"]')?.value || "");
         const saved = await api("/v1/admin/bot-settings", {
           method: "PUT",
           body: JSON.stringify({
             expected_version: Number(document.querySelector("[data-save-bot-settings]")?.dataset.version || 0),
-            welcome_text: messages.welcome || "",
-            help_text: messages.help || "",
-            fallback_text: messages.fallback || "",
-            create_prompt: messages.create_prompt || "",
-            support_available: messages.support_available || "",
-            support_unavailable: messages.support_unavailable || "",
-            confirm_instructions: messages.confirm_instructions || "",
-            generation_started: messages.generation_started || "",
-            generation_duplicate: messages.generation_duplicate || "",
-            generation_waiting: messages.generation_waiting || "",
-            loading: messages.loading || "",
-            service_unavailable: messages.service_unavailable || "",
-            templates_load_error: messages.templates_load_error || "",
-            topup_load_error: messages.topup_load_error || "",
-            audio_delete_error: messages.audio_delete_error || "",
-            balance_error: messages.balance_error || "",
-            transfer_invalid: messages.transfer_invalid || "",
-            transfer_submit_error: messages.transfer_submit_error || "",
-            library_unavailable: messages.library_unavailable || "",
-            library_load_error: messages.library_load_error || "",
-            public_library_unavailable: messages.public_library_unavailable || "",
-            public_library_load_error: messages.public_library_load_error || "",
-            characters_unavailable: messages.characters_unavailable || "",
-            characters_load_error: messages.characters_load_error || "",
-            notifications_unavailable: messages.notifications_unavailable || "",
-            notifications_load_error: messages.notifications_load_error || "",
-            callback_create_ack: messages.callback_create_ack || "",
-            callback_help_ack: messages.callback_help_ack || "",
-            callback_page_loading: messages.callback_page_loading || "",
-            callback_invalid_page: messages.callback_invalid_page || "",
-            callback_template_unavailable: messages.callback_template_unavailable || "",
-            callback_template_needs_inputs: messages.callback_template_needs_inputs || "",
-            callback_template_started: messages.callback_template_started || "",
-            callback_template_failed: messages.callback_template_failed || "",
-            callback_notification_read: messages.callback_notification_read || "",
-            callback_notification_read_error: messages.callback_notification_read_error || "",
-            library_empty: messages.library_empty || "",
-            public_library_empty: messages.public_library_empty || "",
-            templates_empty: messages.templates_empty || "",
-            custom_messages: Object.fromEntries(extraBotMessageFields.map(([key]) => [key, messages[key] || ""])),
+            welcome_text: restoreMessage("welcome"),
+            help_text: restoreMessage("help"),
+            fallback_text: restoreMessage("fallback"),
+            create_prompt: restoreMessage("create_prompt"),
+            support_available: restoreMessage("support_available"),
+            support_unavailable: restoreMessage("support_unavailable"),
+            confirm_instructions: restoreMessage("confirm_instructions"),
+            generation_started: restoreMessage("generation_started"),
+            generation_duplicate: restoreMessage("generation_duplicate"),
+            generation_waiting: restoreMessage("generation_waiting"),
+            loading: restoreMessage("loading"),
+            service_unavailable: restoreMessage("service_unavailable"),
+            templates_load_error: restoreMessage("templates_load_error"),
+            topup_load_error: restoreMessage("topup_load_error"),
+            audio_delete_error: restoreMessage("audio_delete_error"),
+            balance_error: restoreMessage("balance_error"),
+            transfer_invalid: restoreMessage("transfer_invalid"),
+            transfer_submit_error: restoreMessage("transfer_submit_error"),
+            library_unavailable: restoreMessage("library_unavailable"),
+            library_load_error: restoreMessage("library_load_error"),
+            public_library_unavailable: restoreMessage("public_library_unavailable"),
+            public_library_load_error: restoreMessage("public_library_load_error"),
+            characters_unavailable: restoreMessage("characters_unavailable"),
+            characters_load_error: restoreMessage("characters_load_error"),
+            notifications_unavailable: restoreMessage("notifications_unavailable"),
+            notifications_load_error: restoreMessage("notifications_load_error"),
+            callback_create_ack: restoreMessage("callback_create_ack"),
+            callback_help_ack: restoreMessage("callback_help_ack"),
+            callback_page_loading: restoreMessage("callback_page_loading"),
+            callback_invalid_page: restoreMessage("callback_invalid_page"),
+            callback_template_unavailable: restoreMessage("callback_template_unavailable"),
+            callback_template_needs_inputs: restoreMessage("callback_template_needs_inputs"),
+            callback_template_started: restoreMessage("callback_template_started"),
+            callback_template_failed: restoreMessage("callback_template_failed"),
+            callback_notification_read: restoreMessage("callback_notification_read"),
+            callback_notification_read_error: restoreMessage("callback_notification_read_error"),
+            library_empty: restoreMessage("library_empty"),
+            public_library_empty: restoreMessage("public_library_empty"),
+            templates_empty: restoreMessage("templates_empty"),
+            custom_messages: Object.fromEntries(extraBotMessageFields.map(([key]) => [key, restoreMessage(key)])),
             reply_to_user_messages: settings.interaction?.reply_to_user_messages !== false,
             edit_callback_message: settings.interaction?.edit_callback_message !== false,
             callback_back_button: settings.interaction?.callback_back_button !== false,
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
-            help_buttons: (settings.help_buttons || []).map(item => ({
+            help_buttons: (Array.isArray(settings.help_buttons) && settings.help_buttons.length ? settings.help_buttons : Array.from(document.querySelectorAll(".bot-help-menu-item")).map(item => ({
+              id: item.dataset.botHelpButtonId, row: Number(item.dataset.botHelpRow || 0),
+              text: item.querySelector("[data-bot-help-button-text]")?.value || "",
+              enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
+            }))).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
-            commands: (settings.commands || []).map(item => ({
+            commands: (Array.isArray(settings.commands) && settings.commands.length ? settings.commands : Array.from(document.querySelectorAll(".bot-command-item")).map(item => ({
+              id: item.dataset.botCommandId,
+              description: item.querySelector("[data-bot-command-description]")?.value || "",
+              enabled: !!item.querySelector("[data-bot-command-enabled]")?.checked
+            }))).map(item => ({
               id: item.id, description: item.description || "", enabled: !!item.enabled
             }))
           })
