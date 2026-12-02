@@ -306,6 +306,10 @@
       messageField("welcome", "رسالة الترحيب /start", messages.welcome, 4096, "تظهر عند بدء المحادثة أو الرجوع للقائمة الرئيسية.") +
       messageField("help", "رسالة المساعدة /help", messages.help, 4096, "تظهر عند طلب المساعدة من المستخدم.") +
       messageField("fallback", "رسالة الطلب غير المفهوم", messages.fallback, 1000, "تظهر عندما لا يتعرف البوت على الأمر أو الرسالة.") +
+      messageField("create_prompt", "تعليمات بدء إنشاء استيكر", messages.create_prompt, 4096, "تظهر عند الضغط على زر إنشاء استيكر.") +
+      messageField("support_available", "رسالة الدعم عند توفره", messages.support_available, 1000, "تظهر عندما يكون رابط الدعم مضبوطًا.") +
+      messageField("support_unavailable", "رسالة الدعم عند عدم توفره", messages.support_unavailable, 1000, "تظهر عندما لا يكون رابط الدعم مضبوطًا.") +
+      messageField("confirm_instructions", "تعليمات تأكيد التحويل", messages.confirm_instructions, 1000, "تظهر عند اختيار تأكيد التحويل من القائمة.") +
       '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
@@ -379,7 +383,11 @@
     const botSettingsPreview = event.target.closest("[data-preview-bot-settings]");
     if (botSettingsPreview) {
       const readMessage = (key) => $("content").querySelector('[data-bot-message="' + key + '"]')?.value || "";
-      const messages = { welcome: readMessage("welcome"), help: readMessage("help"), fallback: readMessage("fallback") };
+      const messages = {
+        welcome: readMessage("welcome"), help: readMessage("help"), fallback: readMessage("fallback"),
+        create_prompt: readMessage("create_prompt"), support_available: readMessage("support_available"),
+        support_unavailable: readMessage("support_unavailable"), confirm_instructions: readMessage("confirm_instructions")
+      };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
         enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
@@ -390,6 +398,9 @@
         '<div class="bot-preview-message"><strong>رسالة الترحيب</strong><p>' + escapeHtml(messages.welcome).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>رسالة المساعدة</strong><p>' + escapeHtml(messages.help).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>الرسالة الافتراضية</strong><p>' + escapeHtml(messages.fallback).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تعليمات إنشاء استيكر</strong><p>' + escapeHtml(messages.create_prompt).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة الدعم المتاح</strong><p>' + escapeHtml(messages.support_available).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تعليمات تأكيد التحويل</strong><p>' + escapeHtml(messages.confirm_instructions).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>';
       preview.hidden = false;
@@ -420,6 +431,10 @@
             welcome_text: messages.welcome || "",
             help_text: messages.help || "",
             fallback_text: messages.fallback || "",
+            create_prompt: messages.create_prompt || "",
+            support_available: messages.support_available || "",
+            support_unavailable: messages.support_unavailable || "",
+            confirm_instructions: messages.confirm_instructions || "",
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             }))
@@ -452,6 +467,10 @@
         welcome_text: readMessage("welcome"),
         help_text: readMessage("help"),
         fallback_text: readMessage("fallback"),
+        create_prompt: readMessage("create_prompt"),
+        support_available: readMessage("support_available"),
+        support_unavailable: readMessage("support_unavailable"),
+        confirm_instructions: readMessage("confirm_instructions"),
         menu_buttons: menuButtons
       };
       if (!payload.welcome_text.trim() || !payload.help_text.trim() || !payload.fallback_text.trim() ||
