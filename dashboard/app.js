@@ -381,7 +381,7 @@
       '<p>تحكم في أزرار زيادة الرصيد وتأكيد التحويل وعرض الرصيد والتواصل مع الدعم.</p></div></div>' +
       '<div class="bot-menu-list">' + helpButtonRows + '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أوامر Telegram وأوصافها</h2>' +
-      '<p>عدّل الوصف الذي يظهر في قائمة أوامر تيليجرام، أو أخفِ الأوامر التي لا تريد عرضها. لا يتم تغيير وظائف الأوامر نفسها.</p></div></div>' +
+      '<p>عدّل الوصف أو فعّل وعطّل الأمر. الأمر المعطّل لن يعمل حتى لو كتبه المستخدم يدويًا.</p></div></div>' +
       '<div class="bot-menu-list bot-command-list">' + commandRows + '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>تفعيل وتعطيل خدمات البوت</h2><p>إيقاف الخدمة يمنع استخدامها من الأوامر والأزرار، وليس مجرد إخفاء زرها.</p></div></div>' +
       '<div class="bot-menu-list">' +
