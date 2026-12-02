@@ -530,3 +530,13 @@ body.sidebar-drawer-open{overflow:hidden}
   #dashboard .bot-settings-actions{align-items:stretch;flex-direction:column}
   #dashboard .bot-settings-actions .primary-button{width:100%}
 }
+
+
+/* Local preview for bot settings before publishing */
+#dashboard .bot-settings-preview{margin:18px 0 28px;padding:20px;background:#f8fbfd;border:1px dashed #9bcde3}
+#dashboard .bot-settings-preview[hidden]{display:none}
+#dashboard .bot-preview-message{padding:14px 0;border-bottom:1px solid #e4ebf2}
+#dashboard .bot-preview-message p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:8px 0 0;color:#334155}
+#dashboard .bot-preview-buttons>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#dashboard .bot-preview-buttons span{display:inline-flex;padding:8px 13px;border-radius:10px;background:#eaf6fc;color:#167cad;font-weight:700;font-size:13px}
+#dashboard .bot-settings-actions .secondary-button{min-height:42px}
