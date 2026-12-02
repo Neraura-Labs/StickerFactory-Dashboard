@@ -181,7 +181,9 @@
   }
   async function renderCredits() {
     const search = String(state.userSearch || "").trim();
-    const data = await api("/v1/admin/users?limit=50&search=" + encodeURIComponent(search));
+    const data = search
+      ? await api("/v1/admin/users?limit=50&search=" + encodeURIComponent(search))
+      : { items: [] };
     const items = data.items || [];
     $("content").innerHTML = '<section class="panel"><div class="panel-heading"><div><h2>شحن الرصيد</h2><p>ابحث برقم Telegram ID لعرض الحساب ورصيده الحالي ثم إضافة النقاط.</p></div><span class="count-chip">' + items.length + ' نتيجة</span></div>' +
       '<form class="user-search-form" id="credit-search-form"><label for="credit-telegram-search">رقم Telegram ID</label><input id="credit-telegram-search" name="search" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب Telegram ID للبحث" value="' + escapeHtml(search) + '"><button type="submit" class="secondary-button">بحث</button>' +
@@ -1165,7 +1167,12 @@
     const form = event.target.closest("#credit-search-form");
     if (!form) return;
     event.preventDefault();
-    state.userSearch = form.querySelector('[name="search"]')?.value?.trim() || "";
+    const search = form.querySelector('[name="search"]')?.value?.trim() || "";
+    if (!/^[0-9]+$/.test(search)) {
+      showToast("اكتب رقم Telegram ID صحيحًا بالأرقام فقط.", true);
+      return;
+    }
+    state.userSearch = search;
     navigate("credits");
   });
   $("refresh-button").addEventListener("click", () => navigate(state.page));
