@@ -436,6 +436,7 @@
     const botSettingsPreview = event.target.closest("[data-preview-bot-settings]");
     if (botSettingsPreview) {
       const readMessage = (key) => $("content").querySelector('[data-bot-message="' + key + '"]')?.value || "";
+      // Keep callback feedback and empty-state copy in the same local preview as bot messages.
       const messages = {
         welcome: readMessage("welcome"), help: readMessage("help"), fallback: readMessage("fallback"),
         create_prompt: readMessage("create_prompt"), support_available: readMessage("support_available"),
