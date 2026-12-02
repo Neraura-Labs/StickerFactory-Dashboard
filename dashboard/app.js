@@ -336,6 +336,14 @@
       messageField("balance_error", "خطأ عرض الرصيد", messages.balance_error, 1000, "تظهر عند تعذر جلب الرصيد.") +
       messageField("transfer_invalid", "رسالة بيانات التحويل غير الصحيحة", messages.transfer_invalid, 1000, "تظهر عندما يكون رقم الطلب أو مرجع التحويل غير صحيح.") +
       messageField("transfer_submit_error", "خطأ تسجيل التحويل", messages.transfer_submit_error, 1000, "تظهر عند فشل تسجيل بيانات التحويل.") +
+      messageField("library_unavailable", "تعذر تشغيل المكتبة الشخصية", messages.library_unavailable, 1000, "رسالة حالة قابلة للتعديل لقسم المكتبة الشخصية.") +
+      messageField("library_load_error", "خطأ تحميل المكتبة الشخصية", messages.library_load_error, 1000, "رسالة حالة قابلة للتعديل لقسم المكتبة الشخصية.") +
+      messageField("public_library_unavailable", "تعذر تشغيل المكتبة العامة", messages.public_library_unavailable, 1000, "رسالة حالة قابلة للتعديل لقسم المكتبة العامة.") +
+      messageField("public_library_load_error", "خطأ تحميل المكتبة العامة", messages.public_library_load_error, 1000, "رسالة حالة قابلة للتعديل لقسم المكتبة العامة.") +
+      messageField("characters_unavailable", "تعذر تشغيل الشخصيات", messages.characters_unavailable, 1000, "رسالة حالة قابلة للتعديل لقسم الشخصيات.") +
+      messageField("characters_load_error", "خطأ تحميل الشخصيات", messages.characters_load_error, 1000, "رسالة حالة قابلة للتعديل لقسم الشخصيات.") +
+      messageField("notifications_unavailable", "تعذر تشغيل الإشعارات", messages.notifications_unavailable, 1000, "رسالة حالة قابلة للتعديل لقسم الإشعارات.") +
+      messageField("notifications_load_error", "خطأ تحميل الإشعارات", messages.notifications_load_error, 1000, "رسالة حالة قابلة للتعديل لقسم الإشعارات.") +
       '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
@@ -424,7 +432,15 @@
         service_unavailable: readMessage("service_unavailable"),
         templates_load_error: readMessage("templates_load_error"), topup_load_error: readMessage("topup_load_error"),
         audio_delete_error: readMessage("audio_delete_error"), balance_error: readMessage("balance_error"),
-        transfer_invalid: readMessage("transfer_invalid"), transfer_submit_error: readMessage("transfer_submit_error")
+        transfer_invalid: readMessage("transfer_invalid"), transfer_submit_error: readMessage("transfer_submit_error"),
+        library_unavailable: readMessage("library_unavailable"),
+        library_load_error: readMessage("library_load_error"),
+        public_library_unavailable: readMessage("public_library_unavailable"),
+        public_library_load_error: readMessage("public_library_load_error"),
+        characters_unavailable: readMessage("characters_unavailable"),
+        characters_load_error: readMessage("characters_load_error"),
+        notifications_unavailable: readMessage("notifications_unavailable"),
+        notifications_load_error: readMessage("notifications_load_error")
       };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
@@ -460,6 +476,14 @@
         '<div class="bot-preview-message"><strong>خطأ عرض الرصيد</strong><p>' + escapeHtml(messages.balance_error) + '</p></div>' +
         '<div class="bot-preview-message"><strong>بيانات التحويل غير الصحيحة</strong><p>' + escapeHtml(messages.transfer_invalid) + '</p></div>' +
         '<div class="bot-preview-message"><strong>خطأ تسجيل التحويل</strong><p>' + escapeHtml(messages.transfer_submit_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تعذر تشغيل المكتبة الشخصية</strong><p>' + escapeHtml(messages.library_unavailable) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ تحميل المكتبة الشخصية</strong><p>' + escapeHtml(messages.library_load_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تعذر تشغيل المكتبة العامة</strong><p>' + escapeHtml(messages.public_library_unavailable) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ تحميل المكتبة العامة</strong><p>' + escapeHtml(messages.public_library_load_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تعذر تشغيل الشخصيات</strong><p>' + escapeHtml(messages.characters_unavailable) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ تحميل الشخصيات</strong><p>' + escapeHtml(messages.characters_load_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تعذر تشغيل الإشعارات</strong><p>' + escapeHtml(messages.notifications_unavailable) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ تحميل الإشعارات</strong><p>' + escapeHtml(messages.notifications_load_error) + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
@@ -509,6 +533,14 @@
             balance_error: messages.balance_error || "",
             transfer_invalid: messages.transfer_invalid || "",
             transfer_submit_error: messages.transfer_submit_error || "",
+            library_unavailable: messages.library_unavailable || "",
+            library_load_error: messages.library_load_error || "",
+            public_library_unavailable: messages.public_library_unavailable || "",
+            public_library_load_error: messages.public_library_load_error || "",
+            characters_unavailable: messages.characters_unavailable || "",
+            characters_load_error: messages.characters_load_error || "",
+            notifications_unavailable: messages.notifications_unavailable || "",
+            notifications_load_error: messages.notifications_load_error || "",
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
@@ -562,6 +594,14 @@
         balance_error: readMessage("balance_error"),
         transfer_invalid: readMessage("transfer_invalid"),
         transfer_submit_error: readMessage("transfer_submit_error"),
+        library_unavailable: readMessage("library_unavailable"),
+        library_load_error: readMessage("library_load_error"),
+        public_library_unavailable: readMessage("public_library_unavailable"),
+        public_library_load_error: readMessage("public_library_load_error"),
+        characters_unavailable: readMessage("characters_unavailable"),
+        characters_load_error: readMessage("characters_load_error"),
+        notifications_unavailable: readMessage("notifications_unavailable"),
+        notifications_load_error: readMessage("notifications_load_error"),
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
