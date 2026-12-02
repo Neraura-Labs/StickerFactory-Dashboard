@@ -3,13 +3,13 @@ name: Static dashboard checks
 on:
   push:
     paths:
-      - "app.js"
-      - "config.js"
+      - "dashboard/app.js"
+      - "dashboard/config.js"
       - ".github/workflows/static-checks.yml"
   pull_request:
     paths:
-      - "app.js"
-      - "config.js"
+      - "dashboard/app.js"
+      - "dashboard/config.js"
       - ".github/workflows/static-checks.yml"
 
 jobs:
@@ -22,5 +22,5 @@ jobs:
           node-version: "22"
       - name: Check dashboard JavaScript syntax
         run: |
-          node --check app.js
-          node --check config.js
+          node --check dashboard/app.js
+          node --check dashboard/config.js
