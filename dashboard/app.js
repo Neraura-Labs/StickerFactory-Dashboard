@@ -317,6 +317,11 @@
       messageField("support_available", "رسالة الدعم عند توفره", messages.support_available, 1000, "تظهر عندما يكون رابط الدعم مضبوطًا.") +
       messageField("support_unavailable", "رسالة الدعم عند عدم توفره", messages.support_unavailable, 1000, "تظهر عندما لا يكون رابط الدعم مضبوطًا.") +
       messageField("confirm_instructions", "تعليمات تأكيد التحويل", messages.confirm_instructions, 1000, "تظهر عند اختيار تأكيد التحويل من القائمة.") +
+      messageField("generation_started", "رسالة بدء التوليد", messages.generation_started, 1000, "تظهر عند قبول طلب توليد جديد.") +
+      messageField("generation_duplicate", "رسالة الطلب المكرر", messages.generation_duplicate, 1000, "تظهر عندما يكون الطلب مسجلًا بالفعل.") +
+      messageField("generation_waiting", "رسالة انتظار النتيجة", messages.generation_waiting, 1000, "تظهر بعد رقم الطلب أثناء انتظار النتيجة.") +
+      messageField("loading", "رسالة التحميل", messages.loading, 1000, "رسالة عامة أثناء تحميل الأقسام.") +
+      messageField("service_unavailable", "رسالة الخدمة غير المتاحة", messages.service_unavailable, 1000, "رسالة عامة عند عدم توفر خدمة.") +
       '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
@@ -396,7 +401,10 @@
       const messages = {
         welcome: readMessage("welcome"), help: readMessage("help"), fallback: readMessage("fallback"),
         create_prompt: readMessage("create_prompt"), support_available: readMessage("support_available"),
-        support_unavailable: readMessage("support_unavailable"), confirm_instructions: readMessage("confirm_instructions")
+        support_unavailable: readMessage("support_unavailable"), confirm_instructions: readMessage("confirm_instructions"),
+        generation_started: readMessage("generation_started"), generation_duplicate: readMessage("generation_duplicate"),
+        generation_waiting: readMessage("generation_waiting"), loading: readMessage("loading"),
+        service_unavailable: readMessage("service_unavailable")
       };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
@@ -416,6 +424,11 @@
         '<div class="bot-preview-message"><strong>رسالة الدعم المتاح</strong><p>' + escapeHtml(messages.support_available).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>رسالة الدعم غير المتاح</strong><p>' + escapeHtml(messages.support_unavailable).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>تعليمات تأكيد التحويل</strong><p>' + escapeHtml(messages.confirm_instructions).replace(/\n/g, "<br>") + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة بدء التوليد</strong><p>' + escapeHtml(messages.generation_started) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة الطلب المكرر</strong><p>' + escapeHtml(messages.generation_duplicate) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة انتظار النتيجة</strong><p>' + escapeHtml(messages.generation_waiting) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة التحميل</strong><p>' + escapeHtml(messages.loading) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>رسالة الخدمة غير المتاحة</strong><p>' + escapeHtml(messages.service_unavailable) + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
@@ -452,6 +465,11 @@
             support_available: messages.support_available || "",
             support_unavailable: messages.support_unavailable || "",
             confirm_instructions: messages.confirm_instructions || "",
+            generation_started: messages.generation_started || "",
+            generation_duplicate: messages.generation_duplicate || "",
+            generation_waiting: messages.generation_waiting || "",
+            loading: messages.loading || "",
+            service_unavailable: messages.service_unavailable || "",
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
@@ -491,6 +509,11 @@
         support_available: readMessage("support_available"),
         support_unavailable: readMessage("support_unavailable"),
         confirm_instructions: readMessage("confirm_instructions"),
+        generation_started: readMessage("generation_started"),
+        generation_duplicate: readMessage("generation_duplicate"),
+        generation_waiting: readMessage("generation_waiting"),
+        loading: readMessage("loading"),
+        service_unavailable: readMessage("service_unavailable"),
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
@@ -502,6 +525,8 @@
       if (!payload.welcome_text.trim() || !payload.help_text.trim() || !payload.fallback_text.trim() ||
           !payload.create_prompt.trim() || !payload.support_available.trim() ||
           !payload.support_unavailable.trim() || !payload.confirm_instructions.trim() ||
+          !payload.generation_started.trim() || !payload.generation_duplicate.trim() ||
+          !payload.generation_waiting.trim() || !payload.loading.trim() || !payload.service_unavailable.trim() ||
           menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled) ||
           payload.help_buttons.some(item => !item.text.trim()) || !payload.help_buttons.some(item => item.enabled)) {
         showToast("اكتب كل الرسائل وأسماء الأزرار، واترك زرًا واحدًا على الأقل مفعّلًا.", true);
