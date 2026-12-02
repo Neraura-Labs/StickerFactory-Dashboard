@@ -540,3 +540,14 @@ body.sidebar-drawer-open{overflow:hidden}
 #dashboard .bot-preview-buttons>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #dashboard .bot-preview-buttons span{display:inline-flex;padding:8px 13px;border-radius:10px;background:#eaf6fc;color:#167cad;font-weight:700;font-size:13px}
 #dashboard .bot-settings-actions .secondary-button{min-height:42px}
+
+
+/* Bot settings revision history */
+.bot-settings-history{margin-top:20px}
+.bot-history-list{display:grid;gap:10px}
+.bot-history-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid var(--border-color,#e5eaf0);border-radius:12px;background:var(--surface,#fff)}
+.bot-history-item>div{display:grid;gap:5px}
+.bot-history-item small{color:var(--muted,#64748b);font-size:12px}
+.bot-history-item button{white-space:nowrap}
+.bot-history-item button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.bot-history-item{align-items:flex-start;flex-direction:column}.bot-history-item button{width:100%}}
