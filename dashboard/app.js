@@ -412,7 +412,7 @@
       '<div class="bot-settings-actions"><button class="secondary-button" data-preview-bot-settings>معاينة التغييرات</button><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
       '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>' +
       '<section class="panel bot-settings-history"><div class="panel-heading"><div><h2>سجل الإصدارات</h2><p>تقدر تراجع الإصدارات السابقة وتستعيد إعداداتها. الاستعادة تنشئ إصدارًا جديدًا ولا تمسح السجل.</p></div></div>' +
-      ((historyData.items || []).length ? '<div class="bot-history-list">' + historyData.items.map(item =>
+      ((historyData.items || []).length ? '<div class="bot-history-list">' + historyData.items.map((item, index) =>
         '<div class="bot-history-item"><div><strong>الإصدار ' + Number(item.version) + '</strong><small>' + escapeHtml(date(item.created_at)) + '</small><small>بواسطة: ' + (item.changed_by ? "المالك" : "غير محدد") + ' · ' + escapeHtml(revisionSummary(item, index)) + '</small></div>' +
         '<button class="secondary-button" data-restore-bot-settings="' + Number(item.version) + '" ' + (Number(item.version) === Number(data.version) ? 'disabled' : '') + '>استعادة هذا الإصدار</button></div>'
       ).join('') + '</div>' : '<p class="muted">لا توجد إصدارات سابقة حتى الآن.</p>') + '</section>';
