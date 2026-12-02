@@ -288,6 +288,7 @@
     const settings = data.settings || {};
     const messages = settings.messages || {};
     const buttons = Array.isArray(settings.menu_buttons) ? settings.menu_buttons : [];
+    const helpButtons = Array.isArray(settings.help_buttons) ? settings.help_buttons : [];
     const messageField = (key, label, value, maxLength, hint) =>
       '<label class="bot-setting-field"><span>' + escapeHtml(label) + '</span>' +
       '<textarea data-bot-message="' + key + '" maxlength="' + maxLength + '" rows="' + (key === "help" ? 10 : 5) + '">' +
@@ -296,6 +297,12 @@
       '<div class="bot-menu-item" data-bot-button-id="' + escapeHtml(button.id) + '" data-bot-row="' + Number(button.row || 0) + '">' +
       '<label class="bot-menu-toggle"><input type="checkbox" data-bot-button-enabled ' + (button.enabled ? "checked" : "") + '><span>مفعّل</span></label>' +
       '<input type="text" data-bot-button-text maxlength="64" value="' + escapeHtml(button.text || "") + '" aria-label="اسم زر ' + escapeHtml(button.id) + '">' +
+      '<small>الموضع ' + (Number(button.row || 0) + 1) + '</small></div>'
+    ).join("");
+    const helpButtonRows = helpButtons.map(button =>
+      '<div class="bot-menu-item bot-help-menu-item" data-bot-help-button-id="' + escapeHtml(button.id) + '" data-bot-help-row="' + Number(button.row || 0) + '">' +
+      '<label class="bot-menu-toggle"><input type="checkbox" data-bot-help-button-enabled ' + (button.enabled ? "checked" : "") + '><span>مفعّل</span></label>' +
+      '<input type="text" data-bot-help-button-text maxlength="64" value="' + escapeHtml(button.text || "") + '" aria-label="اسم زر المساعدة ' + escapeHtml(button.id) + '">' +
       '<small>الموضع ' + (Number(button.row || 0) + 1) + '</small></div>'
     ).join("");
     $("content").innerHTML =
@@ -314,6 +321,9 @@
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
       '<div class="bot-menu-list">' + buttonRows + '</div></section>' +
+      '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار قائمة المساعدة</h2>' +
+      '<p>تحكم في أزرار زيادة الرصيد وتأكيد التحويل وعرض الرصيد والتواصل مع الدعم.</p></div></div>' +
+      '<div class="bot-menu-list">' + helpButtonRows + '</div></section>' +
       '<div class="bot-settings-actions"><button class="secondary-button" data-preview-bot-settings>معاينة التغييرات</button><button class="primary-button" data-save-bot-settings data-version="' + Number(data.version || 0) + '">حفظ ونشر الإعدادات</button>' +
       '<span class="muted">المعاينة محلية ولا تحفظ التغييرات. النشر يتم بعد الضغط على حفظ ونشر.</span></div><section class="panel bot-settings-preview" data-bot-settings-preview hidden></section>' +
       '<section class="panel bot-settings-history"><div class="panel-heading"><div><h2>سجل الإصدارات</h2><p>تقدر تراجع الإصدارات السابقة وتستعيد إعداداتها. الاستعادة تنشئ إصدارًا جديدًا ولا تمسح السجل.</p></div></div>' +
@@ -388,9 +398,13 @@
         create_prompt: readMessage("create_prompt"), support_available: readMessage("support_available"),
         support_unavailable: readMessage("support_unavailable"), confirm_instructions: readMessage("confirm_instructions")
       };
-      const buttons = Array.from($("content").querySelectorAll(".bot-menu-item")).map(item => ({
+      const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
         enabled: !!item.querySelector("[data-bot-button-enabled]")?.checked
+      })).filter(item => item.enabled);
+      const helpPreviewButtons = Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
+        text: item.querySelector("[data-bot-help-button-text]")?.value || "",
+        enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
       })).filter(item => item.enabled);
       const preview = $("content").querySelector("[data-bot-settings-preview]");
       preview.innerHTML =
@@ -403,7 +417,9 @@
         '<div class="bot-preview-message"><strong>رسالة الدعم غير المتاح</strong><p>' + escapeHtml(messages.support_unavailable).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-message"><strong>تعليمات تأكيد التحويل</strong><p>' + escapeHtml(messages.confirm_instructions).replace(/\n/g, "<br>") + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
-        buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>';
+        buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
+        '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
+        helpPreviewButtons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>';
       preview.hidden = false;
       preview.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
@@ -437,6 +453,9 @@
             support_unavailable: messages.support_unavailable || "",
             confirm_instructions: messages.confirm_instructions || "",
             menu_buttons: (settings.menu_buttons || []).map(item => ({
+              id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
+            })),
+            help_buttons: (settings.help_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             }))
           })
@@ -472,12 +491,19 @@
         support_available: readMessage("support_available"),
         support_unavailable: readMessage("support_unavailable"),
         confirm_instructions: readMessage("confirm_instructions"),
-        menu_buttons: menuButtons
+        menu_buttons: menuButtons,
+        help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
+          id: item.dataset.botHelpButtonId,
+          row: Number(item.dataset.botHelpRow || 0),
+          text: item.querySelector("[data-bot-help-button-text]")?.value || "",
+          enabled: !!item.querySelector("[data-bot-help-button-enabled]")?.checked
+        }))
       };
       if (!payload.welcome_text.trim() || !payload.help_text.trim() || !payload.fallback_text.trim() ||
           !payload.create_prompt.trim() || !payload.support_available.trim() ||
           !payload.support_unavailable.trim() || !payload.confirm_instructions.trim() ||
-          menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled)) {
+          menuButtons.some(item => !item.text.trim()) || !menuButtons.some(item => item.enabled) ||
+          payload.help_buttons.some(item => !item.text.trim()) || !payload.help_buttons.some(item => item.enabled)) {
         showToast("اكتب كل الرسائل وأسماء الأزرار، واترك زرًا واحدًا على الأقل مفعّلًا.", true);
         return;
       }
