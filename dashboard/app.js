@@ -620,7 +620,7 @@
         '<div class="bot-preview-message"><strong>مكتبتي فارغة</strong><p>' + escapeHtml(messages.library_empty) + '</p></div>' +
         '<div class="bot-preview-message"><strong>المكتبة العامة فارغة</strong><p>' + escapeHtml(messages.public_library_empty) + '</p></div>' +
         '<div class="bot-preview-message"><strong>لا توجد قوالب منشورة</strong><p>' + escapeHtml(messages.templates_empty) + '</p></div>' +
-        extraBotMessageFields.map(([key, label]) => '<div class="bot-preview-message"><strong>' + escapeHtml(label) + '</strong><p>' + escapeHtml(messages[key]).replace(/\\n/g, "<br>") + '</p></div>').join("") +
+        extraBotMessageFields.map(([key, label]) => '<div class="bot-preview-message"><strong>' + escapeHtml(label) + '</strong><p>' + escapeHtml(messages[key]).replace(/\n/g, "<br>") + '</p></div>').join("") +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
@@ -1079,10 +1079,10 @@
         const description = window.prompt("اكتب سبب إضافة الرصيد:");
         if (description === null || !description.trim()) return;
         const nextBalance = currentBalance + amount;
-        const confirmText = "تأكيد إضافة " + amount.toLocaleString("ar-EG") + " نقطة؟\\nالمستخدم: " + (creditButton.dataset.creditName || "") +
-          "\\nTelegram ID: " + (creditButton.dataset.creditTelegram || "—") +
-          "\\nالرصيد الحالي: " + currentBalance.toLocaleString("ar-EG") +
-          "\\nالرصيد بعد الإضافة: " + nextBalance.toLocaleString("ar-EG");
+        const confirmText = "تأكيد إضافة " + amount.toLocaleString("ar-EG") + " نقطة؟\nالمستخدم: " + (creditButton.dataset.creditName || "") +
+          "\nTelegram ID: " + (creditButton.dataset.creditTelegram || "—") +
+          "\nالرصيد الحالي: " + currentBalance.toLocaleString("ar-EG") +
+          "\nالرصيد بعد الإضافة: " + nextBalance.toLocaleString("ar-EG");
         if (!window.confirm(confirmText)) return;
         payload = { amount, description: description.trim(), idempotency_key: crypto.randomUUID() };
         sessionStorage.setItem(pendingKey, JSON.stringify(payload));
