@@ -344,6 +344,16 @@
       messageField("characters_load_error", "خطأ تحميل الشخصيات", messages.characters_load_error, 1000, "رسالة حالة قابلة للتعديل لقسم الشخصيات.") +
       messageField("notifications_unavailable", "تعذر تشغيل الإشعارات", messages.notifications_unavailable, 1000, "رسالة حالة قابلة للتعديل لقسم الإشعارات.") +
       messageField("notifications_load_error", "خطأ تحميل الإشعارات", messages.notifications_load_error, 1000, "رسالة حالة قابلة للتعديل لقسم الإشعارات.") +
+      messageField("callback_create_ack", "تأكيد فتح الإنشاء", messages.callback_create_ack, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_help_ack", "تأكيد فتح المساعدة", messages.callback_help_ack, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_page_loading", "حالة تحميل الصفحة", messages.callback_page_loading, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_invalid_page", "خطأ رقم الصفحة", messages.callback_invalid_page, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_template_unavailable", "القوالب غير متاحة", messages.callback_template_unavailable, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_template_needs_inputs", "القالب يحتاج مدخلات", messages.callback_template_needs_inputs, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_template_started", "بدء تنفيذ القالب", messages.callback_template_started, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_template_failed", "فشل تنفيذ القالب", messages.callback_template_failed, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_notification_read", "تأكيد قراءة الإشعار", messages.callback_notification_read, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
+      messageField("callback_notification_read_error", "فشل تحديث الإشعار", messages.callback_notification_read_error, 1000, "رسالة تنبيه تظهر عند تنفيذ تفاعل داخل البوت.") +
       '</div></section>' +
       '<section class="panel bot-settings-panel"><div class="panel-heading"><div><h2>أزرار القائمة الرئيسية</h2>' +
       '<p>عدّل اسم كل زر أو أوقف ظهوره. وظائف الأزرار الأساسية تظل مرتبطة بأمان بالكود.</p></div></div>' +
@@ -440,7 +450,27 @@
         characters_unavailable: readMessage("characters_unavailable"),
         characters_load_error: readMessage("characters_load_error"),
         notifications_unavailable: readMessage("notifications_unavailable"),
-        notifications_load_error: readMessage("notifications_load_error")
+        notifications_load_error: readMessage("notifications_load_error"),
+        callback_create_ack: readMessage("callback_create_ack"),
+        callback_help_ack: readMessage("callback_help_ack"),
+        callback_page_loading: readMessage("callback_page_loading"),
+        callback_invalid_page: readMessage("callback_invalid_page"),
+        callback_template_unavailable: readMessage("callback_template_unavailable"),
+        callback_template_needs_inputs: readMessage("callback_template_needs_inputs"),
+        callback_template_started: readMessage("callback_template_started"),
+        callback_template_failed: readMessage("callback_template_failed"),
+        callback_notification_read: readMessage("callback_notification_read"),
+        callback_notification_read_error: readMessage("callback_notification_read_error"),
+        callback_create_ack: readMessage("callback_create_ack"),
+        callback_help_ack: readMessage("callback_help_ack"),
+        callback_page_loading: readMessage("callback_page_loading"),
+        callback_invalid_page: readMessage("callback_invalid_page"),
+        callback_template_unavailable: readMessage("callback_template_unavailable"),
+        callback_template_needs_inputs: readMessage("callback_template_needs_inputs"),
+        callback_template_started: readMessage("callback_template_started"),
+        callback_template_failed: readMessage("callback_template_failed"),
+        callback_notification_read: readMessage("callback_notification_read"),
+        callback_notification_read_error: readMessage("callback_notification_read_error")
       };
       const buttons = Array.from($("content").querySelectorAll(".bot-menu-item:not(.bot-help-menu-item)")).map(item => ({
         text: item.querySelector("[data-bot-button-text]")?.value || "",
@@ -484,6 +514,16 @@
         '<div class="bot-preview-message"><strong>خطأ تحميل الشخصيات</strong><p>' + escapeHtml(messages.characters_load_error) + '</p></div>' +
         '<div class="bot-preview-message"><strong>تعذر تشغيل الإشعارات</strong><p>' + escapeHtml(messages.notifications_unavailable) + '</p></div>' +
         '<div class="bot-preview-message"><strong>خطأ تحميل الإشعارات</strong><p>' + escapeHtml(messages.notifications_load_error) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تأكيد فتح الإنشاء</strong><p>' + escapeHtml(messages.callback_create_ack) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تأكيد فتح المساعدة</strong><p>' + escapeHtml(messages.callback_help_ack) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>حالة تحميل الصفحة</strong><p>' + escapeHtml(messages.callback_page_loading) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>خطأ رقم الصفحة</strong><p>' + escapeHtml(messages.callback_invalid_page) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>القوالب غير متاحة</strong><p>' + escapeHtml(messages.callback_template_unavailable) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>القالب يحتاج مدخلات</strong><p>' + escapeHtml(messages.callback_template_needs_inputs) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>بدء تنفيذ القالب</strong><p>' + escapeHtml(messages.callback_template_started) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>فشل تنفيذ القالب</strong><p>' + escapeHtml(messages.callback_template_failed) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>تأكيد قراءة الإشعار</strong><p>' + escapeHtml(messages.callback_notification_read) + '</p></div>' +
+        '<div class="bot-preview-message"><strong>فشل تحديث الإشعار</strong><p>' + escapeHtml(messages.callback_notification_read_error) + '</p></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار القائمة الرئيسية</strong><div>' +
         buttons.map(item => '<span>' + escapeHtml(item.text) + '</span>').join("") + '</div></div>' +
         '<div class="bot-preview-buttons"><strong>أزرار قائمة المساعدة</strong><div>' +
@@ -541,6 +581,16 @@
             characters_load_error: messages.characters_load_error || "",
             notifications_unavailable: messages.notifications_unavailable || "",
             notifications_load_error: messages.notifications_load_error || "",
+            callback_create_ack: messages.callback_create_ack || "",
+            callback_help_ack: messages.callback_help_ack || "",
+            callback_page_loading: messages.callback_page_loading || "",
+            callback_invalid_page: messages.callback_invalid_page || "",
+            callback_template_unavailable: messages.callback_template_unavailable || "",
+            callback_template_needs_inputs: messages.callback_template_needs_inputs || "",
+            callback_template_started: messages.callback_template_started || "",
+            callback_template_failed: messages.callback_template_failed || "",
+            callback_notification_read: messages.callback_notification_read || "",
+            callback_notification_read_error: messages.callback_notification_read_error || "",
             menu_buttons: (settings.menu_buttons || []).map(item => ({
               id: item.id, row: Number(item.row || 0), text: item.text || "", enabled: !!item.enabled
             })),
@@ -602,6 +652,16 @@
         characters_load_error: readMessage("characters_load_error"),
         notifications_unavailable: readMessage("notifications_unavailable"),
         notifications_load_error: readMessage("notifications_load_error"),
+        callback_create_ack: readMessage("callback_create_ack"),
+        callback_help_ack: readMessage("callback_help_ack"),
+        callback_page_loading: readMessage("callback_page_loading"),
+        callback_invalid_page: readMessage("callback_invalid_page"),
+        callback_template_unavailable: readMessage("callback_template_unavailable"),
+        callback_template_needs_inputs: readMessage("callback_template_needs_inputs"),
+        callback_template_started: readMessage("callback_template_started"),
+        callback_template_failed: readMessage("callback_template_failed"),
+        callback_notification_read: readMessage("callback_notification_read"),
+        callback_notification_read_error: readMessage("callback_notification_read_error"),
         menu_buttons: menuButtons,
         help_buttons: Array.from($("content").querySelectorAll(".bot-help-menu-item")).map(item => ({
           id: item.dataset.botHelpButtonId,
